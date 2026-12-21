@@ -17,7 +17,7 @@ $addProduct = $add ? find_product($add) : null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($v as $k => $_) $v[$k] = trim(input_str($_POST, $k));
     if (!csrf_check($_POST['csrf'] ?? null)) $formError = 'Your session expired. Please try again.';
-    elseif (!$dbReady)                       $formError = 'Accounts need the database. Import database/schema.sql, then set DB_USER and DB_PASS in .env.';
+    elseif (!$dbReady)                       $formError = 'Login is not working yet: the database is not connected. Import database/schema.sql and seed.sql in phpMyAdmin, then copy .env.example to .env and set DB_USER and DB_PASS.';
     if (!$formError && empty($_POST['terms'])) $errors['terms'] = 'Please accept the terms to continue.';
     if (!$formError && !$errors) {
         $res = register_user(db(), $v['name'], $v['email'], $v['mobile'], input_str($_POST, 'password'), input_str($_POST, 'confirm'));
@@ -45,7 +45,7 @@ include __DIR__ . '/../views/partials/auth-field.php';
       </div>
     <?php endif; ?>
     <?php if ($formError): ?><div role="alert" class="rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-md"><?= e($formError) ?></div><?php endif; ?>
-    <?php if (!$dbReady && !$formError): ?><div class="rounded-md border border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-3 font-body text-body-sm">The database is not connected, so accounts are unavailable. Import <code>database/schema.sql</code> and <code>seed.sql</code>, then set <code>DB_USER</code> and <code>DB_PASS</code> in <code>.env</code>.</div><?php endif; ?>
+    <?php if (!$dbReady && !$formError): ?><div role="alert" class="rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-sm"><strong>Login is not working yet: the database is not connected.</strong> Import <code>database/schema.sql</code> and <code>seed.sql</code>, then set <code>DB_USER</code> and <code>DB_PASS</code> in <code>.env</code>.</div><?php endif; ?>
 
     <form method="post" action="/register.php<?= $qs ? '?' . e($qs) : '' ?>" novalidate class="flex flex-col gap-gutter-md">
       <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
@@ -59,7 +59,7 @@ include __DIR__ . '/../views/partials/auth-field.php';
         <span class="font-body text-body-sm text-light-on-surface-variant">I agree to Mann Traders' terms of use, warranty and return policy.</span>
       </label>
       <?php if (isset($errors['terms'])): ?><span class="-mt-gutter-sm font-body text-body-sm text-light-error"><?= e($errors['terms']) ?></span><?php endif; ?>
-      <button type="submit" <?= $dbReady ? '' : 'disabled' ?> class="w-full px-gutter-lg py-3 rounded bg-light-secondary text-light-on-secondary font-headline text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">Create account</button>
+      <button type="submit" class="w-full px-gutter-lg py-3 rounded bg-light-secondary text-light-on-secondary font-headline text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">Create account</button>
     </form>
 
     <p class="font-body text-body-md text-center text-light-on-surface-variant">Already have an account? <a href="/login.php<?= $qs ? '?' . e($qs) : '' ?>" class="font-semibold text-light-primary hover:underline">Log in</a></p>

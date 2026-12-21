@@ -1,0 +1,151 @@
+<?php
+require_once __DIR__ . '/../../../app/core/admin_products.php';
+admin_session_boot();
+$admin = require_admin(['super_admin', 'manager']);
+$pdo = db(); if (!$pdo) exit('Database not connected.');
+
+$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT) ?: null;
+$product = null; $images = [];
+if ($id) {
+    $st = $pdo->prepare('SELECT * FROM products WHERE id = ?'); $st->execute([$id]); $product = $st->fetch();
+    if (!$product) { flash('That product does not exist.', 'err'); header('Location: /admin/products/index.php'); exit; }
+    $st = $pdo->prepare('SELECT id, image_path, is_primary FROM product_images WHERE product_id = ? ORDER BY sort_order, id'); $st->execute([$id]); $images = $st->fetchAll();
+}
+
+$errors = []; $topError = '';
+// Starting values: the saved product, or blanks for a new one.
+$v = $product ?: ['name' => '', 'model_number' => '', 'sku' => '', 'short_description' => '', 'description' => '', 'highlights' => '', 'purchase_price' => '', 'mrp' => '', 'selling_price' => '',
+    'stock_qty' => '', 'low_stock_threshold' => 3, 'warranty_info' => '', 'delivery_info' => 'Free delivery on orders above ₹10,000', 'is_featured' => 0, 'is_active' => 1, 'category_id' => (int)($_GET['category'] ?? 0), 'brand_id' => 0];
+$v['new_brand'] = ''; $specs = []; $selectedFilters = [];
+if ($product) {
+    $st = $pdo->prepare('SELECT spec_group, spec_key, spec_value FROM product_specifications WHERE product_id = ? ORDER BY sort_order'); $st->execute([$id]);
+    foreach ($st->fetchAll() as $r) $specs[] = [$r['spec_group'], $r['spec_key'], $r['spec_value']];
+    $st = $pdo->prepare('SELECT filter_value_id FROM product_filter_values WHERE product_id = ?'); $st->execute([$id]); $selectedFilters = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrf_check($_POST['csrf'] ?? null)) { $topError = 'Your session expired. Please try again.'; }
+    else {
+        [$clean, $errors] = product_validate($pdo, $_POST, $id);
+        $existingCount = count($images) - count(array_filter(array_map('intval', (array)($_POST['remove_image'] ?? [])), fn($x) => in_array($x, array_column($images, 'id'))));
+        [$newPaths, $imgErrors] = save_uploaded_images($_FILES['images'] ?? [], $existingCount);
+        if ($imgErrors) $errors['images'] = implode(' ', $imgErrors);
+        if (!$errors) {
+            $res = product_save($pdo, $id, $clean, $newPaths, array_map('intval', (array)($_POST['remove_image'] ?? [])), isset($_POST['primary_image']) ? (int)$_POST['primary_image'] : null);
+            if ($res['ok']) { flash($id ? 'Product updated.' : 'Product added. It is now visible in the store.'); header('Location: /admin/products/index.php'); exit; }
+            $topError = $res['error'];
+        } else { delete_image_files($newPaths); $topError = 'Please fix the highlighted fields.'; }
+        // Keep what the admin typed.
+        $v = array_merge($v, $clean); $specs = array_map(fn($s) => [$s[0], $s[1], $s[2]], $clean['specs']); $selectedFilters = $clean['filter_values'];
+        $v['mrp'] = $_POST['mrp'] ?? ''; $v['selling_price'] = $_POST['selling_price'] ?? ''; $v['purchase_price'] = $_POST['purchase_price'] ?? ''; $v['stock_qty'] = $_POST['stock_qty'] ?? '';
+    }
+}
+
+$cats   = $pdo->query('SELECT id, name FROM categories ORDER BY sort_order, name')->fetchAll();
+$brands = $pdo->query('SELECT id, name FROM brands ORDER BY name')->fetchAll();
+$filterGroups = [];   // category id => attribute => [value id => label]
+foreach ($pdo->query('SELECT fa.category_id, fa.name AS attr, fv.id, fv.label FROM filter_attributes fa JOIN filter_values fv ON fv.attribute_id = fa.id ORDER BY fa.sort_order, fv.sort_order')->fetchAll() as $r)
+    $filterGroups[$r['category_id']][$r['attr']][$r['id']] = $r['label'];
+while (count($specs) < 6) $specs[] = ['General', '', ''];
+
+$title = $id ? 'Edit product' : 'Add product'; $navActive = $id ? 'products' : 'add';
+include __DIR__ . '/../../../views/admin/header.php';
+
+function ferr(array $errors, string $k): string { return isset($errors[$k]) ? '<span class="font-body text-body-sm text-light-error">' . e($errors[$k]) . '</span>' : ''; }
+function inp(string $name, string $label, $val, array $errors, string $type = 'text', string $attrs = '', string $cls = ''): void { ?>
+  <label class="flex flex-col gap-1 <?= $cls ?>"><span class="font-label text-label-md text-light-on-surface-variant"><?= e($label) ?></span>
+    <input type="<?= $type ?>" name="<?= $name ?>" value="<?= e($val) ?>" <?= $attrs ?> class="rounded border <?= isset($errors[$name]) ? 'border-light-error' : 'border-light-outline-variant' ?> bg-light-surface-container-lowest px-3 py-2.5 text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+    <?= ferr($errors, $name) ?></label>
+<?php }
+$card = 'bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md';
+?>
+<div class="flex items-center justify-between mb-gutter-lg">
+  <h1 class="font-headline text-headline-md md:text-headline-lg"><?= e($title) ?></h1>
+  <a href="/admin/products/index.php" class="font-label text-label-lg text-light-primary hover:underline">Back to products</a>
+</div>
+<?php if ($topError): ?><div role="alert" class="mb-gutter-md rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3"><?= e($topError) ?></div><?php endif; ?>
+
+<form method="post" enctype="multipart/form-data" class="flex flex-col gap-gutter-lg" data-product-form>
+  <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+
+  <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Basic details</h2>
+    <div class="grid md:grid-cols-2 gap-gutter-md">
+      <?php inp('name', 'Product name', $v['name'], $errors, 'text', 'required maxlength="255"', 'md:col-span-2'); ?>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">Category</span>
+        <select name="category_id" required data-category class="rounded border <?= isset($errors['category_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5">
+          <option value="">Select category</option><?php foreach ($cats as $c): ?><option value="<?= $c['id'] ?>" <?= (int)$v['category_id'] === (int)$c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select><?= ferr($errors, 'category_id') ?></label>
+      <div class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">Brand</span>
+        <div class="flex gap-gutter-sm">
+          <select name="brand_id" class="flex-1 rounded border <?= isset($errors['brand_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5"><option value="">Select brand</option>
+            <?php foreach ($brands as $b): ?><option value="<?= $b['id'] ?>" <?= (int)$v['brand_id'] === (int)$b['id'] ? 'selected' : '' ?>><?= e($b['name']) ?></option><?php endforeach; ?></select>
+          <input type="text" name="new_brand" value="<?= e($v['new_brand']) ?>" placeholder="or new brand" maxlength="100" class="w-36 rounded border border-light-outline-variant px-3 py-2.5"></div><?= ferr($errors, 'brand_id') ?></div>
+      <?php inp('model_number', 'Model number', $v['model_number'], $errors, 'text', 'required maxlength="100"'); inp('sku', 'SKU (optional)', $v['sku'] ?? '', $errors, 'text', 'maxlength="100"'); ?>
+      <?php inp('short_description', 'Short description (shown on cards)', $v['short_description'] ?? '', $errors, 'text', 'maxlength="500"', 'md:col-span-2'); ?>
+      <label class="flex flex-col gap-1 md:col-span-2"><span class="font-label text-label-md text-light-on-surface-variant">Full description</span>
+        <textarea name="description" rows="5" maxlength="20000" class="rounded border border-light-outline-variant px-3 py-2.5"><?= e($v['description'] ?? '') ?></textarea></label>
+      <label class="flex flex-col gap-1 md:col-span-2"><span class="font-label text-label-md text-light-on-surface-variant">Features &amp; highlights (one per line)</span>
+        <textarea name="highlights" rows="4" maxlength="5000" class="rounded border border-light-outline-variant px-3 py-2.5"><?= e($v['highlights'] ?? '') ?></textarea></label>
+    </div></section>
+
+  <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Pricing &amp; stock</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+      <?php inp('mrp', 'MRP (original price) ₹', $v['mrp'], $errors, 'text', 'required inputmode="decimal"'); inp('selling_price', 'Selling price ₹', $v['selling_price'], $errors, 'text', 'required inputmode="decimal"');
+            inp('purchase_price', 'Purchase price ₹ (private)', $v['purchase_price'], $errors, 'text', 'inputmode="decimal"'); inp('stock_qty', 'Stock quantity', $v['stock_qty'], $errors, 'number', 'required min="0" step="1"');
+            inp('low_stock_threshold', 'Low-stock alert at', $v['low_stock_threshold'], $errors, 'number', 'min="0" step="1"'); ?>
+      <div class="flex flex-col justify-end"><p class="font-body text-body-sm text-light-on-surface-variant" data-discount-hint>Discount is calculated automatically.</p></div>
+    </div></section>
+
+  <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Filters</h2>
+    <p class="font-body text-body-sm text-light-on-surface-variant">These drive the filters on the category page (capacity, energy rating, and so on). They depend on the category you choose.</p>
+    <p class="font-body text-body-sm text-light-on-surface-variant" data-no-filters>Choose a category to see its filters.</p>
+    <?php foreach ($filterGroups as $catId => $attrs): ?>
+      <div data-filter-group="<?= (int)$catId ?>" hidden class="flex flex-col gap-gutter-md">
+        <?php foreach ($attrs as $attr => $values): ?>
+          <fieldset><legend class="font-label text-label-lg mb-1"><?= e($attr) ?></legend>
+            <div class="flex flex-wrap gap-x-gutter-lg gap-y-gutter-xs">
+              <?php foreach ($values as $fid => $label): ?>
+                <label class="inline-flex items-center gap-gutter-xs"><input type="checkbox" name="filter_values[]" value="<?= $fid ?>" <?= in_array($fid, $selectedFilters, true) ? 'checked' : '' ?> class="rounded border-light-outline text-light-primary"><span class="font-body text-body-md"><?= e($label) ?></span></label>
+              <?php endforeach; ?></div></fieldset>
+        <?php endforeach; ?></div>
+    <?php endforeach; ?></section>
+
+  <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Technical specifications</h2>
+    <div class="flex flex-col gap-gutter-sm" data-spec-rows>
+      <div class="hidden sm:grid grid-cols-12 gap-gutter-sm font-label text-label-sm text-light-on-surface-variant"><span class="col-span-3">Group</span><span class="col-span-4">Name</span><span class="col-span-5">Value</span></div>
+      <?php foreach ($specs as $s): ?>
+        <div class="grid grid-cols-12 gap-gutter-sm">
+          <input name="spec_group[]" value="<?= e($s[0]) ?>" placeholder="General" maxlength="100" class="col-span-12 sm:col-span-3 rounded border border-light-outline-variant px-3 py-2">
+          <input name="spec_key[]" value="<?= e($s[1]) ?>" placeholder="e.g. Capacity" maxlength="120" class="col-span-12 sm:col-span-4 rounded border border-light-outline-variant px-3 py-2">
+          <input name="spec_value[]" value="<?= e($s[2]) ?>" placeholder="e.g. 1.5 Ton" maxlength="255" class="col-span-12 sm:col-span-5 rounded border border-light-outline-variant px-3 py-2"></div>
+      <?php endforeach; ?></div>
+    <button type="button" data-add-spec class="self-start inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline"><span class="material-symbols-outlined text-body-lg">add</span>Add another row</button></section>
+
+  <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Images</h2>
+    <?php if ($images): ?>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+        <?php foreach ($images as $im): ?>
+          <div class="border border-light-outline-variant rounded p-2 flex flex-col gap-1">
+            <div class="h-28 bg-light-surface-container-low rounded flex items-center justify-center overflow-hidden"><img src="<?= e(asset($im['image_path'])) ?>" alt="" class="max-h-full object-contain"></div>
+            <label class="flex items-center gap-1 font-body text-body-sm"><input type="radio" name="primary_image" value="<?= (int)$im['id'] ?>" <?= $im['is_primary'] ? 'checked' : '' ?> class="text-light-primary">Main image</label>
+            <label class="flex items-center gap-1 font-body text-body-sm text-light-error"><input type="checkbox" name="remove_image[]" value="<?= (int)$im['id'] ?>" class="rounded">Remove</label></div>
+        <?php endforeach; ?></div>
+    <?php endif; ?>
+    <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant"><?= $images ? 'Add more images' : 'Upload images' ?> (JPG, PNG or WebP, up to 3 MB each, 8 per product). The first image becomes the main image.</span>
+      <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple data-image-input class="rounded border <?= isset($errors['images']) ? 'border-light-error' : 'border-light-outline-variant' ?> p-2"><?= ferr($errors, 'images') ?></label>
+    <div class="flex flex-wrap gap-gutter-sm" data-image-preview></div></section>
+
+  <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Warranty, delivery &amp; visibility</h2>
+    <div class="grid md:grid-cols-2 gap-gutter-md">
+      <?php inp('warranty_info', 'Warranty information', $v['warranty_info'] ?? '', $errors, 'text', 'maxlength="255" placeholder="e.g. 1 year product, 5 years compressor"'); inp('delivery_info', 'Delivery information', $v['delivery_info'] ?? '', $errors, 'text', 'maxlength="255"'); ?>
+    </div>
+    <div class="flex flex-wrap gap-gutter-lg">
+      <label class="inline-flex items-center gap-gutter-sm"><input type="checkbox" name="is_active" value="1" <?= !empty($v['is_active']) ? 'checked' : '' ?> class="rounded border-light-outline text-light-primary"><span class="font-body text-body-md">Visible in the store</span></label>
+      <label class="inline-flex items-center gap-gutter-sm"><input type="checkbox" name="is_featured" value="1" <?= !empty($v['is_featured']) ? 'checked' : '' ?> class="rounded border-light-outline text-light-primary"><span class="font-body text-body-md">Featured (shown in Recommended)</span></label>
+    </div></section>
+
+  <div class="flex gap-gutter-md sticky bottom-0 bg-light-surface/95 py-gutter-md">
+    <button class="px-gutter-xl py-3 rounded bg-light-secondary text-light-on-secondary font-headline text-label-lg hover:opacity-90"><?= $id ? 'Save changes' : 'Add product' ?></button>
+    <a href="/admin/products/index.php" class="px-gutter-lg py-3 rounded border border-light-outline-variant font-headline text-label-lg hover:border-light-primary">Cancel</a>
+  </div>
+</form>
+<?php include __DIR__ . '/../../../views/admin/footer.php'; ?>

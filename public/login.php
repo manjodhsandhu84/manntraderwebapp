@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim(input_str($_POST, 'email'));
     $password = input_str($_POST, 'password');
     if (!csrf_check($_POST['csrf'] ?? null))      $formError = 'Your session expired. Please try again.';
-    elseif (!$dbReady)                            $formError = 'Accounts need the database. Import database/schema.sql, then set DB_USER and DB_PASS in .env.';
+    elseif (!$dbReady)                            $formError = 'Login is not working yet: the database is not connected. Import database/schema.sql and seed.sql in phpMyAdmin, then copy .env.example to .env and set DB_USER and DB_PASS.';
     elseif ($wait = login_locked_for())           $formError = 'Too many failed attempts. Try again in ' . ceil($wait / 60) . ' minute(s).';
     elseif ($email === '' || $password === '')    $formError = 'Enter your email and password.';
     else {
@@ -47,13 +47,13 @@ include __DIR__ . '/../views/partials/auth-field.php';
       </div>
     <?php endif; ?>
     <?php if ($formError): ?><div role="alert" class="rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-md"><?= e($formError) ?></div><?php endif; ?>
-    <?php if (!$dbReady && !$formError): ?><div class="rounded-md border border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-3 font-body text-body-sm">The database is not connected, so accounts are unavailable. Import <code>database/schema.sql</code> and <code>seed.sql</code>, then set <code>DB_USER</code> and <code>DB_PASS</code> in <code>.env</code>.</div><?php endif; ?>
+    <?php if (!$dbReady && !$formError): ?><div role="alert" class="rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-sm"><strong>Login is not working yet: the database is not connected.</strong> Import <code>database/schema.sql</code> and <code>seed.sql</code>, then set <code>DB_USER</code> and <code>DB_PASS</code> in <code>.env</code>.</div><?php endif; ?>
 
     <form method="post" action="/login.php<?= $qs ? '?' . e($qs) : '' ?>" novalidate class="flex flex-col gap-gutter-md">
       <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
       <?php auth_field('email', 'Email address', $email, $errors, 'email', 'email');
             auth_field('password', 'Password', '', $errors, 'password', 'current-password'); ?>
-      <button type="submit" <?= $dbReady ? '' : 'disabled' ?> class="w-full px-gutter-lg py-3 rounded bg-light-secondary text-light-on-secondary font-headline text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">Log in</button>
+      <button type="submit" class="w-full px-gutter-lg py-3 rounded bg-light-secondary text-light-on-secondary font-headline text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">Log in</button>
     </form>
 
     <div class="flex items-center gap-gutter-sm text-light-on-surface-variant"><span class="flex-1 h-px bg-light-outline-variant"></span><span class="font-label text-label-sm">New to Mann Traders?</span><span class="flex-1 h-px bg-light-outline-variant"></span></div>
