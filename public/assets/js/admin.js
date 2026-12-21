@@ -1,0 +1,52 @@
+(function () {
+  // Confirm before destructive actions
+  document.addEventListener('submit', function (ev) {
+    var m = ev.target.dataset && ev.target.dataset.confirm;
+    if (m && !window.confirm(m)) ev.preventDefault();
+  });
+  var form = document.querySelector('[data-product-form]');
+  if (!form) return;
+
+  // Show only the filters of the chosen category
+  var cat = form.querySelector('[data-category]'), groups = form.querySelectorAll('[data-filter-group]'), none = form.querySelector('[data-no-filters]');
+  function syncFilters() {
+    var any = false;
+    groups.forEach(function (g) {
+      var on = g.dataset.filterGroup === cat.value;
+      g.hidden = !on; any = any || on;
+      g.querySelectorAll('input').forEach(function (i) { i.disabled = !on; });   // hidden groups are not submitted
+    });
+    none.hidden = any;
+    none.textContent = cat.value ? 'This category has no filters yet.' : 'Choose a category to see its filters.';
+  }
+  cat.addEventListener('change', syncFilters); syncFilters();
+
+  // Add specification rows
+  var rows = form.querySelector('[data-spec-rows]');
+  form.querySelector('[data-add-spec]').addEventListener('click', function () {
+    var last = rows.lastElementChild.cloneNode(true);
+    last.querySelectorAll('input').forEach(function (i) { i.value = i.name === 'spec_group[]' ? 'General' : ''; });
+    rows.appendChild(last);
+  });
+
+  // Discount hint
+  var mrp = form.elements.mrp, sell = form.elements.selling_price, hint = form.querySelector('[data-discount-hint]');
+  function num(el) { return parseFloat(String(el.value).replace(/[^0-9.]/g, '')); }
+  function discount() {
+    var a = num(mrp), b = num(sell);
+    hint.textContent = (a > 0 && b > 0 && b <= a) ? 'Discount: ' + Math.round((a - b) / a * 100) + '% off, customer saves ₹' + Math.round(a - b).toLocaleString('en-IN')
+      : (b > a ? 'Selling price is higher than the MRP.' : 'Discount is calculated automatically.');
+  }
+  mrp.addEventListener('input', discount); sell.addEventListener('input', discount); discount();
+
+  // Image previews (client side only)
+  var inp = form.querySelector('[data-image-input]'), prev = form.querySelector('[data-image-preview]');
+  inp.addEventListener('change', function () {
+    prev.innerHTML = '';
+    Array.prototype.forEach.call(inp.files, function (f) {
+      if (!/^image\//.test(f.type)) return;
+      var img = document.createElement('img'); img.src = URL.createObjectURL(f); img.className = 'w-20 h-20 object-contain rounded border border-light-outline-variant bg-light-surface-container-low';
+      prev.appendChild(img);
+    });
+  });
+})();
