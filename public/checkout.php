@@ -28,9 +28,9 @@ $errors = []; $formError = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check($_POST['csrf'] ?? null)) { $formError = 'Your session expired. Please try again.'; }
-    foreach ($v as $k => $_) $v[$k] = trim((string)($_POST[$k] ?? ''));
-    $slotKey = isset($slots[$_POST['slot'] ?? '']) ? $_POST['slot'] : 'home_am';
-    $payKey  = isset($payments[$_POST['payment_method'] ?? '']) ? $_POST['payment_method'] : 'cod';
+    foreach ($v as $k => $_) $v[$k] = trim(input_str($_POST, $k));
+    $slotKey = input_str($_POST, 'slot');    if (!isset($slots[$slotKey]))   $slotKey = 'home_am';
+    $payKey  = input_str($_POST, 'payment_method'); if (!isset($payments[$payKey])) $payKey = 'cod';
 
     $mobile = preg_replace('/^(\+?91)/', '', preg_replace('/[\s-]/', '', $v['mobile']));
     if (strlen($v['name']) < 2 || strlen($v['name']) > 120)         $errors['name'] = 'Enter your full name.';

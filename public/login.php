@@ -5,8 +5,8 @@ require_once __DIR__ . '/../app/core/auth.php';
 require_once __DIR__ . '/../app/core/cart.php';
 session_boot();
 
-$next = safe_next($_REQUEST['next'] ?? '/');
-$add  = filter_var($_REQUEST['add'] ?? null, FILTER_VALIDATE_INT) ?: null;
+$next = safe_next(input_str($_REQUEST, 'next', '/'));
+$add  = filter_var(input_str($_REQUEST, 'add'), FILTER_VALIDATE_INT) ?: null;
 if (is_logged_in()) { header('Location: ' . $next); exit; }
 
 $dbReady = db() !== null;
@@ -14,8 +14,8 @@ $email = ''; $errors = []; $formError = '';
 $addProduct = $add ? find_product($add) : null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim((string)($_POST['email'] ?? ''));
-    $password = (string)($_POST['password'] ?? '');
+    $email = trim(input_str($_POST, 'email'));
+    $password = input_str($_POST, 'password');
     if (!csrf_check($_POST['csrf'] ?? null))      $formError = 'Your session expired. Please try again.';
     elseif (!$dbReady)                            $formError = 'Login is not working yet: the database is not connected. Import database/schema.sql and seed.sql in phpMyAdmin, then copy .env.example to .env and set DB_USER and DB_PASS.';
     elseif ($wait = login_locked_for())           $formError = 'Too many failed attempts. Try again in ' . ceil($wait / 60) . ' minute(s).';
