@@ -7,20 +7,20 @@ const PER_PAGE = 6;
 // ---- Read and clean request parameters ----------------------------------------------------
 function req_list(string $key): array {
     $v = $_GET[$key] ?? [];
-    return array_values(array_filter(array_map('strval', (array)$v), fn($x) => $x !== '' && strlen($x) < 80));
+    return array_values(array_filter((array)$v, fn($x) => is_string($x) && $x !== '' && strlen($x) < 80));
 }
-$catSlug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['category'] ?? '')));
-$q       = substr(trim((string)($_GET["q"] ?? "")), 0, 80);
+$catSlug = preg_replace('/[^a-z0-9-]/', '', strtolower(input_str($_GET, 'category')));
+$q       = substr(trim(input_str($_GET, 'q')), 0, 80);
 $brandsSel = array_map('slugify', req_list('brand'));
-$priceSel  = preg_match('/^\d*-\d*$/', (string)($_GET['price'] ?? '')) ? (string)$_GET['price'] : '';
+$priceSel  = input_str($_GET, 'price'); if (!preg_match('/^\d*-\d*$/', $priceSel)) $priceSel = '';
 $ratingSel = array_values(array_intersect(req_list('rating'), ['3', '4']));
 $attrSel   = [];
 foreach ((array)($_GET['attr'] ?? []) as $k => $vals) if (is_string($k)) $attrSel[preg_replace('/[^a-z0-9-]/', '', $k)] = array_map('strval', array_filter((array)$vals, 'is_string'));
 $sortOptions = ['popularity' => 'Popularity', 'newest' => 'Newest', 'price_asc' => 'Price: Low to High', 'price_desc' => 'Price: High to Low', 'rating' => 'Customer Rating', 'discount' => 'Discount'];
 if ($q !== '') $sortOptions = ['relevance' => 'Relevance'] + $sortOptions;
-$sort = $_GET['sort'] ?? ($q !== '' ? 'relevance' : 'popularity');
+$sort = input_str($_GET, 'sort', $q !== '' ? 'relevance' : 'popularity');
 if (!isset($sortOptions[$sort])) $sort = $q !== '' ? 'relevance' : 'popularity';
-$page = max(1, (int)($_GET['page'] ?? 1));
+$page = max(1, (int)input_str($_GET, 'page', '1'));
 
 // ---- Category and search --------------------------------------------------------------------
 $cats = catalog_categories();
@@ -98,9 +98,10 @@ function url_with(array $over = []): string {
     return '/products.php' . ($params ? '?' . http_build_query($params) : '');
 }
 function url_without_value(string $key, string $val, ?string $sub = null): string {
+    $strings = fn($a) => array_filter((array)$a, 'is_string');   // drop nested lists from crafted URLs
     $cur = $_GET[$key] ?? [];
-    if ($sub !== null) { $cur[$sub] = array_values(array_diff((array)($cur[$sub] ?? []), [$val])); }
-    else $cur = array_values(array_diff((array)$cur, [$val]));
+    if ($sub !== null) { $cur = (array)$cur; $cur[$sub] = array_values(array_diff($strings($cur[$sub] ?? []), [$val])); }
+    else $cur = array_values(array_diff($strings($cur), [$val]));
     return url_with([$key => $cur]);
 }
 

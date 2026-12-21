@@ -5,8 +5,8 @@ require_once __DIR__ . '/../app/core/auth.php';
 require_once __DIR__ . '/../app/core/cart.php';
 session_boot();
 
-$next = safe_next($_REQUEST['next'] ?? '/');
-$add  = filter_var($_REQUEST['add'] ?? null, FILTER_VALIDATE_INT) ?: null;
+$next = safe_next(input_str($_REQUEST, 'next', '/'));
+$add  = filter_var(input_str($_REQUEST, 'add'), FILTER_VALIDATE_INT) ?: null;
 if (is_logged_in()) { header('Location: ' . $next); exit; }
 
 $dbReady = db() !== null;
@@ -15,12 +15,12 @@ $errors = []; $formError = '';
 $addProduct = $add ? find_product($add) : null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    foreach ($v as $k => $_) $v[$k] = trim((string)($_POST[$k] ?? ''));
+    foreach ($v as $k => $_) $v[$k] = trim(input_str($_POST, $k));
     if (!csrf_check($_POST['csrf'] ?? null)) $formError = 'Your session expired. Please try again.';
     elseif (!$dbReady)                       $formError = 'Accounts need the database. Import database/schema.sql, then set DB_USER and DB_PASS in .env.';
     if (!$formError && empty($_POST['terms'])) $errors['terms'] = 'Please accept the terms to continue.';
     if (!$formError && !$errors) {
-        $res = register_user(db(), $v['name'], $v['email'], $v['mobile'], (string)($_POST['password'] ?? ''), (string)($_POST['confirm'] ?? ''));
+        $res = register_user(db(), $v['name'], $v['email'], $v['mobile'], input_str($_POST, 'password'), input_str($_POST, 'confirm'));
         if ($res['ok']) finish_login($res['user_id'], $next, $add, 'Your account is ready. Welcome, ' . strtok($v['name'], ' ') . '!');
         $errors = $res['errors']; $formError = $errors['form'] ?? '';
     }

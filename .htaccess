@@ -1,0 +1,23 @@
+# Mann Traders: only the public/ folder should ever be served.
+# Best setup: point the site's document root at public/ (then this file is never reached).
+# On shared hosting where the whole project sits in the web root, these rules
+# send every request into public/ and block .env, app/, database/, views/ etc.
+
+Options -Indexes
+
+# Never serve dot-files (.env, .git, .htaccess)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Internal-only: map every request into public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Fallback if mod_rewrite is missing: refuse the private folders outright
+<IfModule !mod_rewrite.c>
+    RedirectMatch 403 ^/(app|database|views|\.git)(/|$)
+</IfModule>
