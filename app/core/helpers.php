@@ -18,7 +18,13 @@ function csrf_token(): string {
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
     return $_SESSION['csrf'];
 }
-function csrf_check(?string $t): bool { session_boot(); return $t && hash_equals($_SESSION['csrf'] ?? '', $t); }
+function csrf_check($t): bool { session_boot(); return is_string($t) && $t !== '' && hash_equals($_SESSION['csrf'] ?? '', $t); }
+// Reads one text value from $_GET / $_POST / $_REQUEST. A list sent instead (e.g. ?next[]=x) gives $default,
+// so crafted URLs can't crash a page with a TypeError.
+function input_str(array $src, string $key, string $default = ''): string {
+    $v = $src[$key] ?? $default;
+    return is_string($v) ? $v : $default;
+}
 function cart_count(): int { session_boot(); return array_sum($_SESSION['cart'] ?? []); }
 function json_out(array $d, int $code = 200): void { http_response_code($code); header('Content-Type: application/json'); echo json_encode($d); exit; }
 

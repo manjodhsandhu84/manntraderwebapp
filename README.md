@@ -8,6 +8,12 @@ php -S localhost:8000 -t public
 ```
 Open http://localhost:8000. With no database configured, the site shows built-in sample products.
 
+## Deploying (Apache / shared hosting)
+- Best: point the domain's document root at `public/`.
+- If the whole project has to sit in the web root, the top-level `.htaccess` sends every request into `public/` and blocks `.env`, `app/`, `database/`, `views/` and `.git`. It needs `AllowOverride All` (standard on shared hosting).
+- `public/uploads/.htaccess` stops anything uploaded there from running as PHP or scripts; images still load.
+- `public/.htaccess` adds basic security headers (nosniff, same-origin framing, referrer policy).
+
 ## Use MySQL (optional for the homepage)
 1. Import `database/schema.sql`, then `database/seed.sql` (phpMyAdmin > Import).
 2. Copy `.env.example` to `.env` and set `DB_USER` / `DB_PASS`.
