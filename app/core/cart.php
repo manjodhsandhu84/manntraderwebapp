@@ -15,6 +15,43 @@ function cart_lines(): array {
     return $lines;
 }
 
+// ---- Saved carts for signed-in customers (carts / cart_items tables) ----
+// The session cart stays the working copy; it is written to the account after every change
+// and read back (merged) on login, so the cart survives logout and works across devices.
+
+function cart_save(): void {
+    session_boot();
+    $uid = (int)($_SESSION['user_id'] ?? 0);
+    if (!$uid || !($pdo = db())) return;
+    try {
+        $pdo->beginTransaction();
+        $pdo->prepare('INSERT INTO carts (user_id) VALUES (?) ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP')->execute([$uid]);
+        $st = $pdo->prepare('SELECT id FROM carts WHERE user_id = ?'); $st->execute([$uid]);
+        $cartId = (int)$st->fetchColumn();
+        $pdo->prepare('DELETE FROM cart_items WHERE cart_id = ?')->execute([$cartId]);
+        $ins = $pdo->prepare('INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?,?,?)');
+        foreach ($_SESSION['cart'] ?? [] as $pid => $qty) $ins->execute([$cartId, (int)$pid, max(1, min(10, (int)$qty))]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('cart_save failed: ' . $e->getMessage());
+    }
+}
+
+function cart_merge_saved(int $userId): void {
+    session_boot();
+    if (!($pdo = db())) return;
+    try {
+        $st = $pdo->prepare('SELECT ci.product_id, ci.quantity FROM cart_items ci JOIN carts c ON c.id = ci.cart_id WHERE c.user_id = ?');
+        $st->execute([$userId]);
+        foreach ($st->fetchAll() as $r) {
+            $pid = (int)$r['product_id'];
+            $_SESSION['cart'][$pid] = min(10, max((int)($_SESSION['cart'][$pid] ?? 0), (int)$r['quantity']));
+        }
+    } catch (Throwable $e) { error_log('cart_merge_saved failed: ' . $e->getMessage()); }
+    cart_save();
+}
+
 function shipping_fee(float $subtotal, bool $pickup): int {
     if ($pickup) return 0;
     return $subtotal >= (int)cfg('FREE_DELIVERY_MIN', 10000) ? 0 : (int)cfg('DELIVERY_FEE', 499);

@@ -3,7 +3,9 @@ require_once __DIR__ . '/../app/core/helpers.php';
 require_once __DIR__ . '/../app/core/catalog.php';
 require_once __DIR__ . '/../app/core/cart.php';
 require_once __DIR__ . '/../app/core/orders.php';
+require_once __DIR__ . '/../app/core/auth.php';
 session_boot();
+$user = require_login();   // ordering needs an account; guests are sent to login and brought back here
 
 $lines    = cart_lines();
 $slots    = delivery_options();
@@ -20,7 +22,7 @@ $payments = [
     'cod'        => ['icon' => 'payments',       'title' => 'Cash / Pay on Delivery (COD)',          'sub' => 'Pay by cash or UPI when our delivery team arrives', 'live' => true],
 ];
 
-$v = ['name' => '', 'mobile' => '', 'email' => '', 'address' => '', 'city' => '', 'state' => '', 'pincode' => ''];
+$v = ['name' => $user['name'], 'mobile' => $user['mobile'], 'email' => $user['email'], 'address' => '', 'city' => '', 'state' => '', 'pincode' => ''];
 $slotKey = 'home_am'; $payKey = 'cod';
 $errors = []; $formError = '';
 
@@ -49,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $res = place_order(db(), $v, $cart, $slots[$slotKey], $payKey);
         if ($res['ok']) {
             $_SESSION['cart'] = [];
+            cart_save();
             $_SESSION['last_order'] = $res['order_number'];
             session_regenerate_id(true);
             header('Location: /order-success.php');

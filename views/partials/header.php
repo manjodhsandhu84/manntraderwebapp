@@ -1,10 +1,14 @@
 <?php
 require_once __DIR__ . '/../../app/core/helpers.php';
 require_once __DIR__ . '/../../app/core/catalog.php';
+require_once __DIR__ . '/../../app/core/auth.php';
 session_boot();
+$user = current_user();
+$flash = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']);
+$here = safe_next($_SERVER['REQUEST_URI'] ?? '/');
 $cats = catalog_categories();
 $phone = cfg('STORE_PHONE', '+91 98765 43210');
-$count = cart_count();
+$count = $user ? cart_count() : 0;
 $pageTitle = $pageTitle ?? 'Mann Traders: Your Trusted Electronics Partner';
 $activeCat = $activeCat ?? '';
 $searchValue = $searchValue ?? '';

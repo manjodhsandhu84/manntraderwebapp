@@ -1,0 +1,63 @@
+<?php
+require_once __DIR__ . '/../app/core/helpers.php';
+require_once __DIR__ . '/../app/core/catalog.php';
+require_once __DIR__ . '/../app/core/auth.php';
+require_once __DIR__ . '/../app/core/cart.php';
+session_boot();
+
+$next = safe_next($_REQUEST['next'] ?? '/');
+$add  = filter_var($_REQUEST['add'] ?? null, FILTER_VALIDATE_INT) ?: null;
+if (is_logged_in()) { header('Location: ' . $next); exit; }
+
+$dbReady = db() !== null;
+$email = ''; $errors = []; $formError = '';
+$addProduct = $add ? find_product($add) : null;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = trim((string)($_POST['email'] ?? ''));
+    $password = (string)($_POST['password'] ?? '');
+    if (!csrf_check($_POST['csrf'] ?? null))      $formError = 'Your session expired. Please try again.';
+    elseif (!$dbReady)                            $formError = 'Accounts need the database. Import database/schema.sql, then set DB_USER and DB_PASS in .env.';
+    elseif ($wait = login_locked_for())           $formError = 'Too many failed attempts. Try again in ' . ceil($wait / 60) . ' minute(s).';
+    elseif ($email === '' || $password === '')    $formError = 'Enter your email and password.';
+    else {
+        try { $uid = attempt_login(db(), $email, $password); }
+        catch (Throwable $e) { error_log('login failed: ' . $e->getMessage()); $uid = null; $formError = 'We could not log you in. Please try again.'; }
+        if ($uid) finish_login($uid, $next, $add, 'Welcome back!');
+        if (!$formError) $formError = 'Email or password is incorrect.';
+    }
+}
+
+$qs = http_build_query(array_filter(['next' => $next !== '/' ? $next : null, 'add' => $add]));
+$pageTitle = 'Login | Mann Traders';
+include __DIR__ . '/../views/partials/header.php';
+include __DIR__ . '/../views/partials/auth-field.php';
+?>
+<main class="flex-1 w-full max-w-md mx-auto px-gutter-md py-gutter-xl">
+  <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+    <div class="flex flex-col gap-1">
+      <h1 class="font-headline text-headline-md">Log in</h1>
+      <p class="font-body text-body-md text-light-on-surface-variant">Log in to add to cart, place orders and track deliveries.</p>
+    </div>
+
+    <?php if ($addProduct): ?>
+      <div class="flex items-center gap-gutter-sm rounded-md bg-light-primary-container/40 border border-light-outline-variant px-gutter-md py-3">
+        <span class="material-symbols-outlined text-light-primary">shopping_cart</span>
+        <p class="font-body text-body-sm"><strong><?= e($addProduct['name']) ?></strong> will be added to your cart after you log in.</p>
+      </div>
+    <?php endif; ?>
+    <?php if ($formError): ?><div role="alert" class="rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-md"><?= e($formError) ?></div><?php endif; ?>
+    <?php if (!$dbReady && !$formError): ?><div class="rounded-md border border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-3 font-body text-body-sm">The database is not connected, so accounts are unavailable. Import <code>database/schema.sql</code> and <code>seed.sql</code>, then set <code>DB_USER</code> and <code>DB_PASS</code> in <code>.env</code>.</div><?php endif; ?>
+
+    <form method="post" action="/login.php<?= $qs ? '?' . e($qs) : '' ?>" novalidate class="flex flex-col gap-gutter-md">
+      <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+      <?php auth_field('email', 'Email address', $email, $errors, 'email', 'email');
+            auth_field('password', 'Password', '', $errors, 'password', 'current-password'); ?>
+      <button type="submit" <?= $dbReady ? '' : 'disabled' ?> class="w-full px-gutter-lg py-3 rounded bg-light-secondary text-light-on-secondary font-headline text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">Log in</button>
+    </form>
+
+    <div class="flex items-center gap-gutter-sm text-light-on-surface-variant"><span class="flex-1 h-px bg-light-outline-variant"></span><span class="font-label text-label-sm">New to Mann Traders?</span><span class="flex-1 h-px bg-light-outline-variant"></span></div>
+    <a href="/register.php<?= $qs ? '?' . e($qs) : '' ?>" class="w-full text-center px-gutter-lg py-3 rounded border border-light-primary text-light-primary font-headline text-label-lg hover:bg-light-primary-container/40">Create an account</a>
+  </div>
+</main>
+<?php include __DIR__ . '/../views/partials/footer.php'; ?>

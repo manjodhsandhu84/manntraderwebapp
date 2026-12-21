@@ -26,7 +26,7 @@
   </footer>
   <?php endif; ?>
 </div>
-<div id="toast" hidden role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-light-on-surface text-light-surface-container-lowest font-label text-label-md shadow-lg"></div>
+<div id="toast" <?= !empty($flash) ? 'data-flash' : 'hidden' ?> role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-light-on-surface text-light-surface-container-lowest font-label text-label-md shadow-lg"><?= e($flash ?? '') ?></div>
 <script src="/assets/js/app.js" defer></script>
 </body>
 </html>

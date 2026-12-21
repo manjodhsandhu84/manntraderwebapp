@@ -8,6 +8,19 @@
     var t = document.getElementById('toast'); if (!t) return;
     t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 2200);
   }
+  // Not signed in: go to login, come back to this page, and add the clicked product after login.
+  function goLogin(productId) {
+    var q = new URLSearchParams({ next: location.pathname + location.search });
+    if (productId) q.set('add', productId);
+    location.href = '/login.php?' + q.toString();
+  }
+  // Message carried over from the previous page (login, sign-up, logout)
+  var flash = document.querySelector('#toast[data-flash]');
+  if (flash) setTimeout(function () { flash.hidden = true; }, 3500);
+  // Close the account menu when clicking elsewhere
+  document.addEventListener('click', function (ev) {
+    document.querySelectorAll('[data-account-menu][open]').forEach(function (d) { if (!d.contains(ev.target)) d.open = false; });
+  });
   // Mobile menu
   var menu = document.getElementById('mobile-menu');
   document.querySelectorAll('[data-menu-toggle]').forEach(function (b) {
@@ -19,6 +32,7 @@
       btn.disabled = true;
       post('/api/cart.php', { action: 'add', product_id: btn.dataset.addToCart, qty: 1 }).then(function (r) {
         if (r.ok) { document.querySelectorAll('[data-cart-count]').forEach(function (n) { n.textContent = r.count; n.hidden = false; }); toast('Added to cart'); }
+        else if (r.login) { goLogin(btn.dataset.addToCart); }
         else toast(r.error || 'Could not add to cart');
       }).catch(function () { toast('Could not add to cart'); }).finally(function () { btn.disabled = false; });
     }

@@ -1,6 +1,6 @@
 # Mann Traders Web App
 
-PHP + MySQL electronics store. Status: **homepage, product listing and checkout built**; product detail, cart page, account and admin are next.
+PHP + MySQL electronics store. Status: **homepage, product listing, customer login/sign-up and checkout built**; product detail, cart page, account pages and admin are next.
 
 ## Run it (needs PHP 8.1+)
 ```
@@ -19,6 +19,7 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 ## Pages so far
 - `/` homepage
 - `/products.php?category=air-conditioners` listing with brand, price, capacity/energy filters, sorting, search (`?q=`) and pagination
+- `/login.php`, `/register.php`, `/logout.php` customer accounts (see below)
 - `/checkout.php` 3-step checkout (address, delivery slot, payment) placing Cash on Delivery orders, then `/order-success.php`
 
 ## Checkout notes
@@ -26,4 +27,13 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - Only Cash on Delivery is live. UPI, card, EMI and net banking are shown as "Coming soon" until Razorpay is connected.
 - Delivery is free on orders of Rs 10,000 or more, otherwise Rs 499 (store pickup is always free). Change with `FREE_DELIVERY_MIN` and `DELIVERY_FEE` in `.env`.
 - Prices and stock are re-checked from the database inside the order transaction.
-- To try it before the cart page exists: click Add to Cart on any product, then open `/checkout.php`.
+- Checkout needs a signed-in customer. Name, email and mobile are pre-filled from the account, and the order is linked to it (`orders.user_id`).
+- To try it before the cart page exists: log in, click Add to Cart on any product, then open `/checkout.php`.
+
+## Customer accounts
+- **Login / Sign up** in the header opens `/login.php`, with a link to `/register.php` (name, email, mobile, password).
+- An account is needed to add to cart and to order. A guest who clicks Add to Cart goes to the login page. After logging in or signing up, that product is added to the cart and the customer returns to the page they were on. A guest who opens checkout returns to checkout.
+- Signed in, the header shows "Hi, Name" with My Orders, My Cart and Log out.
+- Each customer's cart is saved to the database (`carts` / `cart_items`), so it survives logout and is there when they log in on another device.
+- Security: passwords are hashed with `password_hash`, the session id changes at login, forms are CSRF-protected, logout is POST-only, redirects only go to pages on this site, and 5 wrong passwords lock login for 5 minutes in that browser session.
+- Needs MySQL. Without it the login and sign-up forms show a notice and are disabled.

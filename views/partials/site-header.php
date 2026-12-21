@@ -26,7 +26,21 @@
       <div class="order-2 lg:order-3 flex items-center gap-gutter-sm md:gap-gutter-md">
         <a href="tel:<?= e(preg_replace('/[^+\d]/', '', $phone)) ?>" class="hidden xl:flex items-center gap-gutter-xs px-3 py-1.5 rounded bg-light-primary-container text-light-on-primary-container">
           <span class="material-symbols-outlined text-body-lg">call</span><span class="font-label text-label-md tabular-nums"><?= e($phone) ?></span></a>
-        <a href="/login.php" class="flex items-center gap-gutter-xs px-2.5 py-2 rounded hover:bg-light-surface-container"><span class="material-symbols-outlined text-headline-sm">person</span><span class="hidden sm:inline font-label text-label-md">Login</span></a>
+        <?php if ($user): ?>
+        <details class="relative" data-account-menu>
+          <summary class="list-none cursor-pointer flex items-center gap-gutter-xs px-2.5 py-2 rounded hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-headline-sm">account_circle</span><span class="hidden sm:inline font-label text-label-md max-w-[9rem] truncate">Hi, <?= e(strtok($user['name'], ' ')) ?></span><span class="material-symbols-outlined text-body-lg">expand_more</span></summary>
+          <div class="absolute right-0 mt-1 w-56 z-50 rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-lg py-1">
+            <p class="px-gutter-md py-2 font-body text-body-sm text-light-on-surface-variant border-b border-light-outline-variant truncate">Signed in as <?= e($user['email']) ?></p>
+            <a href="/account/orders.php" class="flex items-center gap-gutter-sm px-gutter-md py-2 font-label text-label-md hover:bg-light-surface-container"><span class="material-symbols-outlined text-body-lg">package_2</span>My Orders</a>
+            <a href="/cart.php" class="flex items-center gap-gutter-sm px-gutter-md py-2 font-label text-label-md hover:bg-light-surface-container"><span class="material-symbols-outlined text-body-lg">shopping_cart</span>My Cart</a>
+            <form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+              <button type="submit" class="w-full flex items-center gap-gutter-sm px-gutter-md py-2 font-label text-label-md text-light-error hover:bg-light-surface-container"><span class="material-symbols-outlined text-body-lg">logout</span>Log out</button></form>
+          </div>
+        </details>
+        <?php else: ?>
+        <a href="<?= e(login_url($here)) ?>" data-login-link class="flex items-center gap-gutter-xs px-2.5 py-2 rounded hover:bg-light-surface-container"><span class="material-symbols-outlined text-headline-sm">person</span><span class="hidden sm:inline font-label text-label-md">Login / Sign up</span></a>
+        <?php endif; ?>
         <a href="/account/wishlist.php" aria-label="Wishlist" class="p-2 rounded hover:bg-light-surface-container"><span class="material-symbols-outlined text-headline-sm">favorite</span></a>
         <a href="/cart.php" class="flex items-center gap-gutter-xs px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary">
           <span class="material-symbols-outlined text-headline-sm text-light-primary">shopping_cart</span><span class="hidden sm:inline font-label text-label-md">Cart</span>
@@ -46,7 +60,12 @@
       <ul class="px-gutter-md py-gutter-sm flex flex-col">
         <?php foreach ($cats as $c): ?><li><a href="/products.php?category=<?= e($c['slug']) ?>" class="block py-3 font-label text-label-lg border-b border-light-outline-variant"><?= e($c['name']) ?></a></li><?php endforeach; ?>
         <li><a href="/#deals-of-the-day" class="block py-3 font-label text-label-lg text-light-secondary">Offers</a></li>
-        <li><a href="/account/orders.php" class="block py-3 font-label text-label-lg">My Orders</a></li>
+        <li><a href="/account/orders.php" class="block py-3 font-label text-label-lg border-b border-light-outline-variant">My Orders</a></li>
+        <?php if ($user): ?>
+        <li><form method="post" action="/logout.php"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><button type="submit" class="w-full text-left py-3 font-label text-label-lg text-light-error">Log out (<?= e(strtok($user['name'], ' ')) ?>)</button></form></li>
+        <?php else: ?>
+        <li><a href="<?= e(login_url($here)) ?>" class="block py-3 font-label text-label-lg text-light-primary">Login / Create account</a></li>
+        <?php endif; ?>
       </ul>
     </nav>
   </header>
