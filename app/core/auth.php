@@ -116,8 +116,10 @@ function finish_login(int $userId, ?string $next, $addProductId, string $greetin
     login_user($userId);
     $msg = $greeting;
     $add = filter_var($addProductId, FILTER_VALIDATE_INT);
-    if ($add && find_product($add)) {
-        $_SESSION['cart'][$add] = min(10, ($_SESSION['cart'][$add] ?? 0) + 1);
+    if ($add && ($p = find_product($add))) {
+        $qty = (int)($_SESSION['pending_qty'][$add] ?? 1);     // the quantity chosen before login (see api/cart.php)
+        unset($_SESSION['pending_qty']);
+        $_SESSION['cart'][$add] = min(max_qty($p), ($_SESSION['cart'][$add] ?? 0) + $qty);
         cart_save();
         $msg .= ' Item added to your cart.';
     }

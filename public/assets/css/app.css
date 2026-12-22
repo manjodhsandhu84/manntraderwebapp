@@ -12,3 +12,4 @@
 /* Edge adds its own eye icon; hide it so there is only one */
 ::-ms-reveal{display:none}
 [data-wishlist][aria-pressed=true]{color:#F97316}[data-wishlist][aria-pressed=true] .material-symbols-outlined{font-variation-settings:'FILL' 1}
+[data-photo]{border:1px solid #C5C5D3}[data-photo]:hover{border-color:#1E3A8A}[data-photo][aria-pressed=true]{border-color:#1E3A8A;box-shadow:0 0 0 1px #1E3A8A}

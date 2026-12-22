@@ -30,7 +30,8 @@
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest('[data-add-to-cart]'); if (btn) {
       btn.disabled = true;
-      post('/api/cart.php', { action: 'add', product_id: btn.dataset.addToCart, qty: 1 }).then(function (r) {
+      var qtyBox = btn.dataset.qtyFrom && document.getElementById(btn.dataset.qtyFrom);   // product page quantity
+      post('/api/cart.php', { action: 'add', product_id: btn.dataset.addToCart, qty: qtyBox ? qtyBox.value : 1 }).then(function (r) {
         if (r.ok) { document.querySelectorAll('[data-cart-count]').forEach(function (n) { n.textContent = r.count; n.hidden = false; }); toast('Added to cart'); }
         else if (r.login) { goLogin(btn.dataset.addToCart); }
         else toast(r.error || 'Could not add to cart');
@@ -49,6 +50,14 @@
         if (list && !r.saved) { w.closest('article').remove(); if (!list.children.length) location.reload(); }
       }).catch(function () { toast('Could not update your wishlist'); }).finally(function () { w.disabled = false; });
     }
+  });
+  // Product page: click a small photo to show it large
+  var mainPhoto = document.querySelector('[data-main-photo]'), thumbs = document.querySelectorAll('[data-photo]');
+  thumbs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      mainPhoto.src = t.dataset.photo;
+      thumbs.forEach(function (x) { x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
+    });
   });
   // Listing filters: apply on change, mobile drawer
   var ff = document.getElementById('filters'), panel = document.getElementById('filter-panel');

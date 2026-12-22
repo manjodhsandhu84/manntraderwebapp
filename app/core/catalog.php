@@ -61,6 +61,45 @@ function find_product(int $id): ?array {
     return null;
 }
 
+// Everything the product page shows, or null when there is no such product. Out-of-stock products are still found.
+// Never select purchase_price here: it is for admins only.
+function product_detail(string $slug): ?array {
+    if ($slug === '') return null;
+    $d = null;
+    if ($pdo = db()) {
+        try {
+            $st = $pdo->prepare("SELECT p.id, p.slug, p.name, b.name AS brand, p.model_number AS model, c.name AS category, c.slug AS category_slug,
+                                        p.mrp, p.selling_price AS price, p.rating_avg AS rating, p.rating_count AS reviews, p.stock_qty AS stock, p.low_stock_threshold AS low_stock,
+                                        p.short_description, p.description, p.highlights, p.warranty_info, p.delivery_info
+                                 FROM products p JOIN brands b ON b.id=p.brand_id JOIN categories c ON c.id=p.category_id WHERE p.slug=? AND p.is_active=1");
+            $st->execute([$slug]);
+            if ($d = $st->fetch()) {
+                $st = $pdo->prepare('SELECT image_path FROM product_images WHERE product_id=? ORDER BY is_primary DESC, sort_order, id');
+                $st->execute([$d['id']]); $d['images'] = $st->fetchAll(PDO::FETCH_COLUMN);
+                $st = $pdo->prepare('SELECT spec_group, spec_key, spec_value FROM product_specifications WHERE product_id=? ORDER BY sort_order, id');
+                $st->execute([$d['id']]); $d['spec_rows'] = $st->fetchAll(PDO::FETCH_NUM);
+                $st = $pdo->prepare('SELECT fa.name, fv.label FROM product_filter_values pfv JOIN filter_values fv ON fv.id=pfv.filter_value_id
+                                     JOIN filter_attributes fa ON fa.id=fv.attribute_id WHERE pfv.product_id=? ORDER BY fa.sort_order, fv.sort_order');
+                $st->execute([$d['id']]); $d['attrs'] = [];
+                foreach ($st->fetchAll(PDO::FETCH_NUM) as [$k, $label]) $d['attrs'][$k][] = $label;
+            }
+        } catch (Throwable $e) { error_log('product_detail failed: ' . $e->getMessage()); $d = null; }
+    }
+    if (!$d) {      // sample data
+        foreach (catalog_products() as $p) if ($p['slug'] === $slug) $d = $p + ['images' => array_filter([$p['image'] ?? null]), 'spec_rows' => []];
+        if (!$d) return null;
+    }
+    $d['highlights'] = array_values(array_filter(array_map('trim', preg_split('/\R/', (string)($d['highlights'] ?? '')))));
+
+    // Specification table: brand, model and the category's filter values come first, unless the admin typed the same name.
+    $typed = array_map(fn($r) => strtolower($r[1]), $d['spec_rows']);
+    $d['specs'] = [];
+    foreach (['Brand' => [$d['brand']], 'Model' => [$d['model']]] + $d['attrs'] as $k => $vals)
+        if (!in_array(strtolower($k), $typed, true)) $d['specs']['General'][] = [$k, implode(', ', $vals)];
+    foreach ($d['spec_rows'] as [$g, $k, $val]) $d['specs'][$g][] = [$k, $val];
+    return $d;
+}
+
 // Placeholder icon for a product without a photo.
 function category_icon(string $slug): string {
     return ['air-conditioners' => 'ac_unit', 'refrigerators' => 'kitchen', 'led-tvs' => 'tv', 'microwave-ovens' => 'microwave', 'gas-stoves-cooktops' => 'local_fire_department'][$slug] ?? 'devices';
