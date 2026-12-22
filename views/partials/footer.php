@@ -1,4 +1,4 @@
-<?php $phone = cfg('STORE_PHONE', '+91 98765 43210'); $mail = cfg('STORE_EMAIL', 'care@manntraders.in'); $cats = $cats ?? catalog_categories(); ?>
+<?php $phone = store_phone(); $mail = store_email(); $cats = $cats ?? catalog_categories(); ?>
   <?php if (empty($focusedHeader)): ?>
   <footer class="bg-light-primary text-light-on-primary pt-gutter-xl pb-gutter-lg mt-section">
     <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin">
@@ -13,8 +13,9 @@
             <li><a href="/account/orders.php" class="hover:underline">Track Your Order</a></li><li><a href="#" class="hover:underline">Return &amp; Replacement Policy</a></li>
             <li><a href="#" class="hover:underline">Brand Warranty Support</a></li><li><a href="#" class="hover:underline">Shipping &amp; Free Installation</a></li></ul></div>
         <div class="flex flex-col gap-gutter-sm"><h4 class="font-headline text-label-lg">Contact</h4>
-          <p class="font-body text-body-sm text-light-primary-container tabular-nums">Call / WhatsApp: <?= e($phone) ?></p>
-          <p class="font-body text-body-sm text-light-primary-container"><?= e($mail) ?></p></div>
+          <p class="font-body text-body-sm text-light-primary-container tabular-nums">Call / WhatsApp: <a href="tel:<?= e(preg_replace('/[^+\d]/', '', $phone)) ?>" class="hover:underline"><?= e($phone) ?></a></p>
+          <p class="font-body text-body-sm text-light-primary-container"><a href="mailto:<?= e($mail) ?>" class="hover:underline"><?= e($mail) ?></a></p>
+          <p class="font-body text-body-sm text-light-primary-container"><a href="<?= e(store_map_url()) ?>" target="_blank" rel="noopener" class="hover:underline"><?= e(store_address()) ?></a></p></div>
       </div>
       <div class="pt-gutter-lg flex flex-col md:flex-row items-center justify-between gap-gutter-md">
         <p class="font-body text-body-sm text-light-primary-container">© <?= date('Y') ?> Mann Traders. All rights reserved.</p>

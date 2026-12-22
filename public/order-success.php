@@ -26,7 +26,7 @@ include __DIR__ . '/../views/partials/header.php';
       <div><dt class="font-label text-label-md text-light-on-surface-variant">Delivery</dt><dd class="font-body text-body-md"><?= e($order['delivery_slot']) ?></dd></div>
       <div><dt class="font-label text-label-md text-light-on-surface-variant">Payment</dt><dd class="font-body text-body-md">Cash on Delivery, <?= money($order['total_amount']) ?> to pay</dd></div>
       <div class="sm:col-span-2"><dt class="font-label text-label-md text-light-on-surface-variant"><?= $order['delivery_method'] === 'pickup' ? 'Pickup from' : 'Delivering to' ?></dt>
-        <dd class="font-body text-body-md"><?= $order['delivery_method'] === 'pickup' ? 'Mann Traders Showroom' : e($order['ship_address'] . ', ' . $order['ship_city'] . ', ' . $order['ship_state'] . ' - ' . $order['ship_pincode']) ?></dd></div>
+        <dd class="font-body text-body-md"><?= $order['delivery_method'] === 'pickup' ? e(store_address()) : e($order['ship_address'] . ', ' . $order['ship_city'] . ', ' . $order['ship_state'] . ' - ' . $order['ship_pincode']) ?></dd></div>
     </dl>
 
     <div class="flex flex-col gap-gutter-sm">

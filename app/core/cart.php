@@ -75,6 +75,6 @@ function delivery_options(): array {
     return [
         'home_am' => ['method' => 'home',   'title' => 'Tomorrow, ' . $tom->format('j M'), 'time' => '10:00 AM – 2:00 PM', 'tag' => 'Fast slot', 'stored' => "$d, 10:00 AM – 2:00 PM"],
         'home_pm' => ['method' => 'home',   'title' => 'Tomorrow, ' . $tom->format('j M'), 'time' => '3:00 PM – 7:00 PM',  'tag' => '',          'stored' => "$d, 3:00 PM – 7:00 PM"],
-        'pickup'  => ['method' => 'pickup', 'title' => 'Store Pickup',                     'time' => $pickup,             'tag' => 'Mann Traders Showroom', 'stored' => 'Store pickup: ' . $pickup],
+        'pickup'  => ['method' => 'pickup', 'title' => 'Store Pickup',                     'time' => $pickup,             'tag' => store_address(), 'stored' => 'Store pickup: ' . $pickup],
     ];
 }

@@ -74,7 +74,7 @@ $dt = 'font-label text-label-md text-light-on-surface-variant';
         <h2 class="font-headline text-headline-sm mb-gutter-md"><?= $pickup ? 'Pickup' : 'Delivery' ?> and payment</h2>
         <dl class="flex flex-col gap-gutter-md font-body text-body-md">
           <div><dt class="<?= $dt ?>"><?= $pickup ? 'Pickup from' : 'Delivering to' ?></dt>
-            <dd style="overflow-wrap:anywhere"><?= $pickup ? 'Mann Traders Showroom' : e($o['customer_name']) . '<br>' . e($o['ship_address'] . ', ' . $o['ship_city'] . ', ' . $o['ship_state'] . ' - ' . $o['ship_pincode']) ?></dd></div>
+            <dd style="overflow-wrap:anywhere"><?= $pickup ? e(store_address()) . '<br><a href="' . e(store_map_url()) . '" target="_blank" rel="noopener" class="text-light-primary hover:underline">Get directions</a>' : e($o['customer_name']) . '<br>' . e($o['ship_address'] . ', ' . $o['ship_city'] . ', ' . $o['ship_state'] . ' - ' . $o['ship_pincode']) ?></dd></div>
           <div><dt class="<?= $dt ?>">Contact number</dt><dd class="tabular-nums"><?= e($o['customer_mobile']) ?></dd></div>
           <?php if ($o['delivery_slot']): ?><div><dt class="<?= $dt ?>">Chosen slot</dt><dd><?= e(preg_replace('/^Store pickup: /', '', $o['delivery_slot'])) ?></dd></div><?php endif; ?>
           <div><dt class="<?= $dt ?>">Payment</dt><dd><?= e(order_payment_text($o)) ?></dd></div>

@@ -153,9 +153,9 @@ function section_head(string $title, string $sub, string $href = '', string $id 
       <div class="flex flex-col gap-gutter-sm">
         <h2 class="font-headline text-headline-md md:text-headline-lg">Visit our store</h2>
         <p class="font-body text-body-lg text-light-on-surface-variant">See products in person, compare models and get advice from our team.</p>
-        <p class="font-body text-body-md flex gap-2"><span class="material-symbols-outlined text-light-primary">location_on</span>Mann Traders, Moga, Punjab (add full address)</p>
+        <p class="font-body text-body-md flex gap-2"><span class="material-symbols-outlined text-light-primary">location_on</span><span><?= e(store_address()) ?><br><a href="<?= e(store_map_url()) ?>" target="_blank" rel="noopener" class="font-semibold text-light-primary hover:underline">Get directions</a></span></p>
         <p class="font-body text-body-md flex gap-2"><span class="material-symbols-outlined text-light-primary">schedule</span>Open every day, 10 am to 8 pm (edit hours)</p>
-        <p class="font-body text-body-md flex gap-2 tabular-nums"><span class="material-symbols-outlined text-light-primary">call</span><?= e(cfg('STORE_PHONE', '+91 98765 43210')) ?></p>
+        <p class="font-body text-body-md flex gap-2 tabular-nums"><span class="material-symbols-outlined text-light-primary">call</span><a href="tel:<?= e(preg_replace('/[^+\d]/', '', store_phone())) ?>" class="hover:underline"><?= e(store_phone()) ?></a></p>
       </div>
       <div class="rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center min-h-[200px]"><span class="material-symbols-outlined" style="font-size:96px">storefront</span></div>
     </div>
