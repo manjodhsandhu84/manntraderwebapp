@@ -19,7 +19,8 @@ Open http://localhost:8000. With no database configured, the site shows built-in
 1. Import `database/schema.sql`, then `database/seed.sql` (phpMyAdmin > Import).
 2. Copy `.env.example` to `.env` and set `DB_USER` / `DB_PASS`.
    If you imported an older `schema.sql` before, drop the `manntraders` database first (the new one adds a column).
-3. Reload the page. It now reads products from MySQL.
+3. Run `php bin/update-db.php`. It adds the full brand list (`database/brands.sql`).
+4. Reload the page. It now reads products from MySQL.
 
 Sample products, prices and reviews are placeholders. Replace them from the admin panel once it is built.
 

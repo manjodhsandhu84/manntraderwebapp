@@ -13,5 +13,7 @@ try {
     echo "Admin login table: ready\n";
     if (spec_value_max($pdo) < 3000) { $pdo->exec('ALTER TABLE product_specifications MODIFY spec_value VARCHAR(3000) NOT NULL'); echo "Specification length: raised to 3000 characters\n"; }
     else echo "Specification length: already up to date\n";
+    $added = $pdo->exec((string)file_get_contents(__DIR__ . '/../database/brands.sql'));
+    echo "Brands: $added added, " . $pdo->query('SELECT COUNT(*) FROM brands')->fetchColumn() . " in total\n";
 } catch (PDOException $e) { fwrite(STDERR, 'Update failed: ' . $e->getMessage() . "\n"); exit(1); }
 echo "Done.\n";

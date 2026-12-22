@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $cats   = $pdo->query('SELECT id, name, slug FROM categories ORDER BY sort_order, name')->fetchAll();
-$brands = $pdo->query('SELECT id, name FROM brands ORDER BY name')->fetchAll();
+$brands = $pdo->query('SELECT id, name FROM brands ORDER BY name = "Other", name')->fetchAll();
 $filterGroups = [];   // category id => attribute => [value id => label]
 foreach ($pdo->query('SELECT fa.category_id, fa.name AS attr, fv.id, fv.label FROM filter_attributes fa JOIN filter_values fv ON fv.attribute_id = fa.id ORDER BY fa.sort_order, fv.sort_order')->fetchAll() as $r)
     $filterGroups[$r['category_id']][$r['attr']][$r['id']] = $r['label'];
