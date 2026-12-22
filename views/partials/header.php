@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../app/core/helpers.php';
 require_once __DIR__ . '/../../app/core/catalog.php';
 require_once __DIR__ . '/../../app/core/auth.php';
+require_once __DIR__ . '/../../app/core/settings.php';
 session_boot();
 $user = current_user();
 $flash = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']);

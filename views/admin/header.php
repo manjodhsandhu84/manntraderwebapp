@@ -11,6 +11,7 @@ $nav = [
   'catalog'   => ['/admin/catalog/index.php', 'category', 'Brands & Categories', true],
   'orders'    => ['/admin/orders/index.php', 'receipt_long', 'Orders', true],
   'reviews'   => ['/admin/reviews/index.php', 'reviews', 'Reviews', true],
+  'settings'  => ['/admin/settings/index.php', 'settings', 'Settings', true],
   'customers' => ['#', 'group', 'Customers', false],
 ];
 ?><!DOCTYPE html>

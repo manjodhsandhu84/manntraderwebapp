@@ -34,6 +34,9 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - `/account/orders.php` the customer's own orders, and `/account/order-detail.php?number=...` with tracking steps (read from `orders.status` and `order_status_history`)
 - `/checkout.php` 3-step checkout (address, delivery slot, payment) placing Cash on Delivery orders, then `/order-success.php`
 
+## Settings
+- Admin > Settings (Super Admin and Manager): show or hide the bar at the top of the store and change its message. Saved in the `settings` table; defaults are in `app/core/settings.php`.
+
 ## Brands and categories
 - Admin > Brands & Categories (Super Admin and Manager): tick the ones to offer in the Add Product page, and add, edit or delete custom ones. Ticks do not affect existing products or the store.
 - The standard lists are `database/brands.sql` and `app/data/categories.php`; those can be unticked but not deleted.

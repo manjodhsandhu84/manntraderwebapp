@@ -1,12 +1,14 @@
 <?php /* Full storefront header: announcement bar, search, nav. Variables come from header.php. */ ?>
+  <?php if (setting('announcement_on') === '1'): // Admin > Settings ?>
   <div class="bg-light-primary text-light-on-primary py-2 px-gutter-md">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-sm text-center sm:text-left">
-      <p class="font-label text-label-md mx-auto sm:mx-0">Free delivery &amp; installation on orders above ₹10,000 | EMI available</p>
+      <p class="font-label text-label-md mx-auto sm:mx-0"><?= e(setting('announcement_text')) ?></p>
       <div class="hidden md:flex items-center gap-gutter-md font-label text-label-md">
         <a href="/account/orders.php" class="hover:underline">Track Order</a><span>|</span><a href="/#visit-store" class="hover:underline">Store Locator</a>
       </div>
     </div>
   </div>
+  <?php endif; ?>
   <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant shadow-sm">
     <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-3 flex flex-wrap items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm">
