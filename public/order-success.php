@@ -36,7 +36,10 @@ include __DIR__ . '/../views/partials/header.php';
       <div class="flex justify-between border-t border-light-outline-variant pt-gutter-sm"><span class="text-light-on-surface-variant">Delivery &amp; Installation</span><span class="tabular-nums"><?= $order['shipping_amount'] > 0 ? money($order['shipping_amount']) : 'FREE' ?></span></div>
       <div class="flex justify-between items-baseline"><span class="font-headline text-headline-sm">Total</span><span class="font-headline text-headline-md tabular-nums"><?= money($order['total_amount']) ?></span></div>
     </div>
+    <div class="flex flex-wrap gap-gutter-sm">
+    <a href="/account/order-detail.php?number=<?= e(urlencode($order['order_number'])) ?>" class="px-gutter-lg py-3 rounded border border-light-primary text-light-primary font-headline text-label-lg hover:bg-light-primary-container/40">Track this order</a>
     <a href="/products.php" class="self-start px-gutter-lg py-3 rounded bg-light-secondary text-light-on-secondary font-headline text-label-lg hover:opacity-90">Continue shopping</a>
+    </div>
   </div>
 </main>
 <?php include __DIR__ . '/../views/partials/footer.php'; ?>

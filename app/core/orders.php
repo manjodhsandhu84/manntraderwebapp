@@ -52,3 +52,93 @@ function place_order(PDO $pdo, array $cust, array $cart, array $delivery, string
         return ['ok' => false, 'error' => 'We could not place your order. Please try again.'];
     }
 }
+
+// ---- Reading a customer's own orders (My Orders) ----
+// Every query is limited to the signed-in customer's user id, so nobody can open someone else's order.
+
+const ORDERS_PER_PAGE = 10;
+
+function orders_count(PDO $pdo, int $userId): int {
+    $st = $pdo->prepare('SELECT COUNT(*) FROM orders WHERE user_id = ?');
+    $st->execute([$userId]);
+    return (int)$st->fetchColumn();
+}
+
+// One page of orders, newest first, each with its 'items'.
+function orders_for_user(PDO $pdo, int $userId, int $page = 1): array {
+    $offset = (max(1, $page) - 1) * ORDERS_PER_PAGE;
+    // UNIX_TIMESTAMP keeps the time right even when MySQL runs in another time zone.
+    $st = $pdo->prepare('SELECT *, UNIX_TIMESTAMP(created_at) AS placed_ts FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT ' . ORDERS_PER_PAGE . ' OFFSET ' . $offset);
+    $st->execute([$userId]);
+    $orders = $st->fetchAll();
+    $items = order_items($pdo, array_column($orders, 'id'));
+    foreach ($orders as &$o) $o['items'] = $items[$o['id']] ?? [];
+    unset($o);
+    return $orders;
+}
+
+// One order with its 'items' and 'history', or null when it does not exist or belongs to someone else.
+function order_for_user(PDO $pdo, int $userId, string $number): ?array {
+    $st = $pdo->prepare('SELECT *, UNIX_TIMESTAMP(created_at) AS placed_ts FROM orders WHERE order_number = ? AND user_id = ?');
+    $st->execute([$number, $userId]);
+    if (!$o = $st->fetch()) return null;
+    $o['items'] = order_items($pdo, [$o['id']])[$o['id']] ?? [];
+    $st = $pdo->prepare('SELECT status, UNIX_TIMESTAMP(created_at) AS ts FROM order_status_history WHERE order_id = ? ORDER BY id');
+    $st->execute([$o['id']]);
+    $o['history'] = $st->fetchAll();
+    return $o;
+}
+
+// Items grouped by order id. Names and prices are the ones saved with the order; only the photo comes from the product today.
+function order_items(PDO $pdo, array $orderIds): array {
+    if (!$orderIds) return [];
+    $st = $pdo->prepare('SELECT oi.*, c.slug AS category_slug,
+                                (SELECT image_path FROM product_images i WHERE i.product_id = oi.product_id ORDER BY is_primary DESC, sort_order LIMIT 1) AS image
+                         FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id LEFT JOIN categories c ON c.id = p.category_id
+                         WHERE oi.order_id IN (' . implode(',', array_fill(0, count($orderIds), '?')) . ') ORDER BY oi.id');
+    $st->execute(array_values($orderIds));
+    $out = [];
+    foreach ($st->fetchAll() as $r) $out[$r['order_id']][] = $r;
+    return $out;
+}
+
+// Customer-facing name for each status. Pickup orders read differently at the end.
+function order_status_label(string $status, string $method = 'home'): string {
+    $pickup = $method === 'pickup';
+    return ['pending' => 'Order placed', 'confirmed' => 'Confirmed', 'processing' => 'Being prepared', 'shipped' => $pickup ? 'Ready for pickup' : 'Out for delivery',
+            'delivered' => $pickup ? 'Picked up' : 'Delivered', 'cancelled' => 'Cancelled'][$status] ?? ucfirst($status);
+}
+
+function order_status_class(string $status): string {
+    return ['pending' => 'bg-light-secondary-container text-light-on-secondary-container', 'delivered' => 'bg-success text-on-success',
+            'cancelled' => 'bg-light-error-container text-light-on-error-container'][$status] ?? 'bg-light-primary-container text-light-on-primary-container';
+}
+
+function order_payment_text(array $o): string {
+    $how = $o['payment_method'] === 'cod' ? 'Cash on Delivery' : 'Paid online';
+    if ($o['payment_status'] === 'refunded') return $how . ', refunded';
+    if ($o['payment_status'] === 'paid') return $o['payment_method'] === 'cod' ? $how . ', paid' : $how;
+    if ($o['status'] === 'cancelled') return 'Nothing to pay';
+    if ($o['payment_method'] === 'cod') return $how . ', ' . money($o['total_amount']) . ' to pay';
+    return $o['payment_status'] === 'failed' ? 'Online payment failed' : 'Online payment pending';
+}
+
+// Tracking steps: [['label', 'ts' => time or null, 'state' => done|current|todo|cancelled], ...]
+function order_timeline(array $o): array {
+    $when = [];
+    foreach ($o['history'] as $h) $when[$h['status']] = (int)$h['ts'];     // the latest entry for a status wins
+    $when['pending'] = (int)$o['placed_ts'];
+    $flow = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'];
+    $steps = [];
+    if ($o['status'] === 'cancelled') {
+        foreach ($flow as $s) if (isset($when[$s])) $steps[] = ['label' => order_status_label($s, $o['delivery_method']), 'ts' => $when[$s], 'state' => 'done'];
+        $steps[] = ['label' => 'Cancelled', 'ts' => $when['cancelled'] ?? null, 'state' => 'cancelled'];
+        return $steps;
+    }
+    $at = (int)array_search($o['status'], $flow, true);
+    foreach ($flow as $n => $s) {
+        $state = $n < $at || $o['status'] === 'delivered' ? 'done' : ($n === $at ? 'current' : 'todo');
+        $steps[] = ['label' => order_status_label($s, $o['delivery_method']), 'ts' => $n <= $at ? ($when[$s] ?? null) : null, 'state' => $state];
+    }
+    return $steps;
+}
