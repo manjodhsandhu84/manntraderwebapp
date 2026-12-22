@@ -83,7 +83,7 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
       <?php inp('short_description', 'Short description (shown on cards)', $v['short_description'] ?? '', $errors, 'text', 'maxlength="500"', 'md:col-span-2'); ?>
       <label class="flex flex-col gap-1 md:col-span-2"><span class="font-label text-label-md text-light-on-surface-variant">Full description</span>
         <textarea name="description" rows="5" maxlength="20000" class="rounded border border-light-outline-variant px-3 py-2.5"><?= e($v['description'] ?? '') ?></textarea></label>
-      <label class="flex flex-col gap-1 md:col-span-2"><span class="font-label text-label-md text-light-on-surface-variant">Features &amp; highlights (one per line)</span>
+      <label class="flex flex-col gap-1 md:col-span-2"><span class="font-label text-label-md text-light-on-surface-variant">Features &amp; highlights (one per line, for example "Copper coil: Lasts longer")</span>
         <textarea name="highlights" rows="4" maxlength="5000" class="rounded border border-light-outline-variant px-3 py-2.5"><?= e($v['highlights'] ?? '') ?></textarea></label>
     </div></section>
 
@@ -110,11 +110,13 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
     <?php endforeach; ?></section>
 
   <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Technical specifications</h2>
+    <p class="font-body text-body-sm text-light-on-surface-variant">Rows with the same group are shown together. Use the group "Additional information" for longer notes such as What's in the box, Warranty or Installation.</p>
+    <datalist id="spec-groups"><?php foreach (['General', 'Power', 'Performance', 'Build', 'Measurements', 'Item details', 'Additional information'] as $g): ?><option value="<?= $g ?>"><?php endforeach; ?></datalist>
     <div class="flex flex-col gap-gutter-sm" data-spec-rows>
       <div class="hidden sm:grid grid-cols-12 gap-gutter-sm font-label text-label-sm text-light-on-surface-variant"><span class="col-span-3">Group</span><span class="col-span-4">Name</span><span class="col-span-5">Value</span></div>
       <?php foreach ($specs as $s): ?>
         <div class="grid grid-cols-12 gap-gutter-sm">
-          <input name="spec_group[]" value="<?= e($s[0]) ?>" placeholder="General" maxlength="100" class="col-span-12 sm:col-span-3 rounded border border-light-outline-variant px-3 py-2">
+          <input name="spec_group[]" value="<?= e($s[0]) ?>" placeholder="General" list="spec-groups" maxlength="100" class="col-span-12 sm:col-span-3 rounded border border-light-outline-variant px-3 py-2">
           <input name="spec_key[]" value="<?= e($s[1]) ?>" placeholder="e.g. Capacity" maxlength="120" class="col-span-12 sm:col-span-4 rounded border border-light-outline-variant px-3 py-2">
           <input name="spec_value[]" value="<?= e($s[2]) ?>" placeholder="e.g. 1.5 Ton" maxlength="255" class="col-span-12 sm:col-span-5 rounded border border-light-outline-variant px-3 py-2"></div>
       <?php endforeach; ?></div>
