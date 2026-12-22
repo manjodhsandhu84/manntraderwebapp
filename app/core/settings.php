@@ -9,6 +9,11 @@ const SETTING_SWITCHES = [
         'bar_track_order'   => ['Track Order link in the bar', ''],
         'bar_store_locator' => ['Store Locator link in the bar', ''],
     ],
+    'Offers' => [
+        'menu_offers'   => ['Offers button in the menu', 'Opens Deals of the day on the homepage, so it also hides when that section is hidden.'],
+        'deals_section' => ['Deals of the day on the homepage', 'The 4 products with the biggest discount.'],
+        'deals_timer'   => ['"Ends in" countdown', 'It restarts every midnight and does not change any price.'],
+    ],
     'Homepage boxes' => [
         'box_delivery' => ['Free delivery & installation', 'On orders above ₹10,000'],
         'box_warranty' => ['Genuine brand warranty', 'Authorised dealer products'],

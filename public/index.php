@@ -8,7 +8,7 @@ $products = catalog_products();
 $banners  = banners_active();
 $cats     = catalog_categories();
 $used     = [];
-$deals       = pick($products, fn($a, $b) => discount_pct($b['mrp'], $b['price']) <=> discount_pct($a['mrp'], $a['price']), 4, $used);
+$deals       = !shows('deals_section') ? [] : pick($products, fn($a, $b) => discount_pct($b['mrp'], $b['price']) <=> discount_pct($a['mrp'], $a['price']), 4, $used);   // when hidden, these products stay free for the sections below
 $bestSellers = pick($products, fn($a, $b) => $b['sales'] <=> $a['sales'], 4, $used);
 $latest      = pick($products, fn($a, $b) => strcmp($b['created_at'], $a['created_at']), 4, $used);
 $recommended = pick($products, fn($a, $b) => [$b['featured'], $b['rating']] <=> [$a['featured'], $a['rating']], 4, $used);
@@ -53,7 +53,7 @@ function section_head(string $title, string $sub, string $href = '', string $id 
             <p class="font-body text-body-lg text-light-primary-container max-w-md"><?= e($s['text']) ?></p>
             <div class="flex flex-wrap gap-gutter-sm">
               <a href="<?= e($s['href']) ?>" class="px-gutter-lg py-3 rounded bg-light-secondary text-light-on-secondary font-headline text-label-lg hover:opacity-90"><?= e($s['cta']) ?></a>
-              <a href="#deals-of-the-day" class="px-gutter-lg py-3 rounded border border-light-on-primary/40 font-headline text-label-lg hover:bg-white/10">See today's deals</a>
+              <?php if ($deals): ?><a href="#deals-of-the-day" class="px-gutter-lg py-3 rounded border border-light-on-primary/40 font-headline text-label-lg hover:bg-white/10">See today's deals</a><?php endif; ?>
             </div>
           </div>
           <div class="hidden md:flex items-center justify-center h-72 rounded-md bg-light-surface-container-lowest">
@@ -95,15 +95,17 @@ function section_head(string $title, string $sub, string $href = '', string $id 
     </ul>
   </section>
 
-  <!-- Deals of the day -->
+  <!-- Deals of the day (Admin > Settings) -->
+  <?php if ($deals): ?>
   <section class="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin mt-section">
     <div class="flex flex-wrap items-center gap-gutter-md mb-gutter-md scroll-mt-32" id="deals-of-the-day">
       <h2 class="font-headline text-headline-md md:text-headline-lg">Deals of the day</h2>
-      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
-        <span class="material-symbols-outlined text-body-lg">timer</span>Ends in <span id="deal-countdown" class="tabular-nums">--:--:--</span></span>
+      <?php if (shows('deals_timer')): ?><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+        <span class="material-symbols-outlined text-body-lg">timer</span>Ends in <span id="deal-countdown" class="tabular-nums">--:--:--</span></span><?php endif; ?>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch"><?php foreach ($deals as $p) include __DIR__ . '/../views/partials/product-card.php'; ?></div>
   </section>
+  <?php endif; ?>
 
   <!-- Promo cards (Admin > Settings) -->
   <?php if ($promos): ?>
