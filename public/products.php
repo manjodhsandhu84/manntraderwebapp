@@ -3,7 +3,7 @@ require_once __DIR__ . '/../app/core/helpers.php';
 require_once __DIR__ . '/../app/core/catalog.php';
 require_once __DIR__ . '/../app/core/settings.php';
 
-const PER_PAGE = 6;
+const PER_PAGE = 12;
 
 // ---- Read and clean request parameters ----------------------------------------------------
 function req_list(string $key): array {
@@ -26,7 +26,7 @@ $page = max(1, (int)input_str($_GET, 'page', '1'));
 // ---- Category and search --------------------------------------------------------------------
 $activeCat = category_map()[$catSlug] ?? null;
 $catSlugs = $activeCat ? category_slugs_in($catSlug) : [];     // a group or category also lists what is inside it
-$types = $activeCat ? category_children($catSlug) : [];
+$types = $activeCat ? category_children($catSlug) : ($catSlug === '' && $q === '' ? catalog_categories() : []);     // shortcuts shown above the products
 $parentCat = $activeCat && $activeCat['parent'] ? category_map()[$activeCat['parent']] : null;
 $notFound = $catSlug !== '' && !$activeCat;
 
@@ -161,7 +161,7 @@ function chk(bool $on): string { return $on ? 'checked' : ''; }
   </div>
 
   <?php if ($types): ?>
-  <nav aria-label="Types" class="flex flex-wrap gap-gutter-sm mb-gutter-lg"><?php foreach ($types as $t): ?><a href="/products.php?category=<?= e($t['slug']) ?>" class="px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md hover:border-light-primary hover:text-light-primary"><?= e($t['name']) ?> (<?= (int)$t['total'] ?>)</a><?php endforeach; ?></nav>
+  <nav aria-label="Categories" class="flex flex-wrap gap-gutter-sm mb-gutter-lg"><?php foreach ($types as $t): ?><a href="/products.php?category=<?= e($t['slug']) ?>" class="px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md hover:border-light-primary hover:text-light-primary"><?= e($t['name']) ?> (<?= (int)$t['total'] ?>)</a><?php endforeach; ?></nav>
   <?php endif; ?>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
     <aside id="filter-panel" aria-label="Filters" class="hidden lg:flex lg:col-span-3 flex-col gap-gutter-lg bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg shadow-sm">

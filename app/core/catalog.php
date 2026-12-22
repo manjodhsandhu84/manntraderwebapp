@@ -48,19 +48,6 @@ function catalog_categories(): array {
     return array_values(array_filter(category_map(), fn($c) => $c['total'] > 0 && !category_is_group($c['slug']) && ($c['parent'] === null || category_is_group($c['parent']))));
 }
 
-// For the All Categories page: [['name', 'slug', 'icon', 'items' => categories with products], ...]
-function category_groups(): array {
-    $map = category_map(); $out = []; $more = [];
-    foreach (catalog_categories() as $c) {
-        if ($c['parent'] === null) { $more[] = $c; continue; }
-        $out[$c['parent']] ??= $map[$c['parent']] + ['items' => []];
-        $out[$c['parent']]['items'][] = $c;
-    }
-    $sorted = array_values(array_filter(array_map(fn($s) => $out[$s] ?? null, array_keys($map))));
-    if ($more) $sorted[] = ['name' => $out ? 'More' : 'Our products', 'slug' => '', 'icon' => 'devices', 'items' => $more];
-    return $sorted;
-}
-
 // A category's direct types that have products, and the slugs of everything inside it (itself included).
 function category_children(string $slug): array { return array_values(array_filter(category_map(), fn($c) => $c['parent'] === $slug && $c['total'] > 0)); }
 function category_slugs_in(string $slug): array {

@@ -1,4 +1,5 @@
-<?php /* Full storefront header: announcement bar, search, nav. Variables come from header.php. */ ?>
+<?php /* Full storefront header: announcement bar, search, nav. Variables come from header.php. */
+$allProducts = parse_url($here, PHP_URL_PATH) === '/products.php' && $activeCat === '' && $searchValue === ''; ?>
   <?php if (shows('announcement_on')): // Admin > Settings ?>
   <div class="bg-light-primary text-light-on-primary py-2 px-gutter-md">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-sm text-center sm:text-left">
@@ -51,7 +52,7 @@
     <nav aria-label="Primary categories" class="hidden lg:block bg-light-surface-container-lowest border-t border-light-outline-variant">
       <div class="max-w-7xl mx-auto px-page-margin flex items-center justify-between">
         <ul class="flex items-center gap-gutter-lg py-2.5">
-          <li class="flex"><a href="/categories.php" class="inline-flex items-center gap-1 font-label text-label-lg hover:text-light-primary"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">apps</span>All Categories</a></li>
+          <li class="flex"><a href="/products.php" <?= $allProducts ? 'aria-current="page"' : '' ?> class="inline-flex items-center gap-1 font-label text-label-lg <?= $allProducts ? 'text-light-primary' : 'hover:text-light-primary' ?>"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">apps</span>All Categories</a></li>
           <?php foreach (array_slice($cats, 0, 5) as $c): ?><li><a href="/products.php?category=<?= e($c['slug']) ?>" <?= $c['slug'] === $activeCat ? 'aria-current="page"' : '' ?> class="font-label text-label-lg <?= $c['slug'] === $activeCat ? 'text-light-primary border-b-2 border-light-primary pb-2' : 'hover:text-light-primary' ?>"><?= e($c['name']) ?></a></li><?php endforeach; ?>
           <li><a href="/#deals-of-the-day" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md"><span class="material-symbols-outlined text-body-md">local_offer</span>Offers</a></li>
         </ul>
@@ -61,7 +62,7 @@
     <nav id="mobile-menu" hidden aria-label="Mobile menu" class="lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest">
       <ul class="px-gutter-md py-gutter-sm flex flex-col">
         <?php foreach (array_slice($cats, 0, 8) as $c): ?><li><a href="/products.php?category=<?= e($c['slug']) ?>" class="block py-3 font-label text-label-lg border-b border-light-outline-variant"><?= e($c['name']) ?></a></li><?php endforeach; ?>
-        <li><a href="/categories.php" class="block py-3 font-label text-label-lg text-light-primary border-b border-light-outline-variant">All Categories</a></li>
+        <li><a href="/products.php" class="block py-3 font-label text-label-lg text-light-primary border-b border-light-outline-variant">All Categories</a></li>
         <li><a href="/#deals-of-the-day" class="block py-3 font-label text-label-lg text-light-secondary">Offers</a></li>
         <li><a href="/account/orders.php" class="block py-3 font-label text-label-lg border-b border-light-outline-variant">My Orders</a></li>
         <?php if ($user): ?>

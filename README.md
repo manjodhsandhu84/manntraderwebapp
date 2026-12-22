@@ -26,7 +26,7 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 
 ## Pages so far
 - `/` homepage
-- `/categories.php` all categories that have products, by group. Menus also show only categories with products.
+- `/products.php` all products, with shortcuts to every category that has products (this is what All Categories opens). Menus also show only categories with products.
 - `/products.php?category=air-conditioners` listing with brand, price, capacity/energy filters, sorting, search (`?q=`) and pagination
 - `/login.php`, `/register.php`, `/logout.php` customer accounts (see below)
 - `/product.php?slug=...` product details: photos, price, stock, quantity, key features, specifications, additional information, reviews and similar products
