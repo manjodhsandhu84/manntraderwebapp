@@ -28,7 +28,7 @@ function catalog_products(): array {
         try {
             $sql = "SELECT p.id, p.slug, p.name, b.name AS brand, p.model_number AS model, c.name AS category, c.slug AS category_slug,
                            p.mrp, p.selling_price AS price, p.rating_avg AS rating, p.rating_count AS reviews, p.sales_count AS sales,
-                           p.is_featured AS featured, DATE(p.created_at) AS created_at,
+                           p.is_featured AS featured, p.stock_qty AS stock, DATE(p.created_at) AS created_at,
                            (SELECT image_path FROM product_images i WHERE i.product_id=p.id ORDER BY is_primary DESC, sort_order LIMIT 1) AS image
                     FROM products p JOIN brands b ON b.id=p.brand_id JOIN categories c ON c.id=p.category_id
                     WHERE p.is_active=1 AND p.stock_qty > 0";
@@ -59,6 +59,11 @@ function catalog_testimonials(): array {
 function find_product(int $id): ?array {
     foreach (catalog_products() as $p) if ((int)$p['id'] === $id) return $p;
     return null;
+}
+
+// Placeholder icon for a product without a photo.
+function category_icon(string $slug): string {
+    return ['air-conditioners' => 'ac_unit', 'refrigerators' => 'kitchen', 'led-tvs' => 'tv', 'microwave-ovens' => 'microwave', 'gas-stoves-cooktops' => 'local_fire_department'][$slug] ?? 'devices';
 }
 
 // Pick $n products sorted by $cmp, skipping ids already shown in an earlier section.

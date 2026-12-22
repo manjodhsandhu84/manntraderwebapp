@@ -15,6 +15,9 @@ function cart_lines(): array {
     return $lines;
 }
 
+// Most of one product a customer can order: 10, or fewer when stock is low.
+function max_qty(array $p): int { return max(1, min(10, (int)($p['stock'] ?? 10))); }
+
 // ---- Saved carts for signed-in customers (carts / cart_items tables) ----
 // The session cart stays the working copy; it is written to the account after every change
 // and read back (merged) on login, so the cart survives logout and works across devices.

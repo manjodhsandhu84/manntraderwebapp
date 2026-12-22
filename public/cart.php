@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $qty = (int)($_POST['qty'] ?? 0);
             if (($_POST['action'] ?? '') === 'remove' || $qty < 1) unset($_SESSION['cart'][$id]);
             else $_SESSION['cart'][$id] = min(max_qty($p), $qty);
+            cart_save();   // keep the account's saved cart in step
         }
     }
     header('Location: /cart.php');
