@@ -78,6 +78,11 @@ function flash(?string $msg = null, string $type = 'ok'): ?array {
 const UPLOAD_MAX_BYTES = 3145728;     // 3 MB per image
 const UPLOAD_MAX_IMAGES = 8;
 
+// What this server really accepts: PHP's own limits can be lower than ours.
+function upload_file_limit(): int { return min(array_filter([UPLOAD_MAX_BYTES, ini_bytes('upload_max_filesize')])); }
+function upload_total_limit(): int { $p = ini_bytes('post_max_size'); return $p ? max(0, $p - 262144) : PHP_INT_MAX; }   // leaves room for the text fields
+function mb_label(int $bytes): string { return rtrim(rtrim(number_format($bytes / 1048576, 1), '0'), '.') . ' MB'; }
+
 // Validates and stores uploaded images. Returns [paths (relative to web root), errors].
 function save_uploaded_images(array $files, int $alreadyHave = 0): array {
     $saved = []; $errors = [];
