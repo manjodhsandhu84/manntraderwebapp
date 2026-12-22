@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../app/core/helpers.php';
 require_once __DIR__ . '/../app/core/catalog.php';
+require_once __DIR__ . '/../app/core/settings.php';
 
 const PER_PAGE = 6;
 
@@ -119,7 +120,7 @@ $title = $activeCat['name'] ?? ($q !== '' ? 'Search results for “' . $q . '”
 if ($notFound) { http_response_code(404); $title = 'Category not found'; }
 $from = $total ? ($page - 1) * PER_PAGE + 1 : 0; $to = min($total, $page * PER_PAGE);
 $count = $total === 0 ? 'No models found' : ($total === 1 ? 'Showing 1 model' : "Showing {$from}–{$to} of {$total} models");
-$sub = $count . ($total && $catSlug === 'air-conditioners' ? ' • Free standard installation included' : '');
+$sub = $count . ($total && $catSlug === 'air-conditioners' && shows('ac_installation') ? ' • Free standard installation included' : '');
 $pageTitle = $title . ' | Mann Traders';
 $searchValue = $q;
 $activeCat = $catSlug;

@@ -4,6 +4,7 @@ require_once __DIR__ . '/../app/core/catalog.php';
 require_once __DIR__ . '/../app/core/cart.php';
 require_once __DIR__ . '/../app/core/orders.php';
 require_once __DIR__ . '/../app/core/auth.php';
+require_once __DIR__ . '/../app/core/settings.php';
 session_boot();
 $user = require_login();   // ordering needs an account; guests are sent to login and brought back here
 
@@ -21,6 +22,8 @@ $payments = [
     'netbanking' => ['icon' => 'account_balance','title' => 'Net Banking',                           'sub' => 'SBI, HDFC, ICICI, Axis and more',  'live' => false],
     'cod'        => ['icon' => 'payments',       'title' => 'Cash / Pay on Delivery (COD)',          'sub' => 'Pay by cash or UPI when our delivery team arrives', 'live' => true],
 ];
+
+if (!shows('emi_badges')) unset($payments['emi']);
 
 $v = ['name' => $user['name'], 'mobile' => $user['mobile'], 'email' => $user['email'], 'address' => '', 'city' => '', 'state' => '', 'pincode' => ''];
 $slotKey = 'home_am'; $payKey = 'cod';

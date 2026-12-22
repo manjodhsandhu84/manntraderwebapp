@@ -2,10 +2,33 @@
 // Store settings changed in Admin > Settings (settings table). Until one is saved, its default below is used.
 require_once __DIR__ . '/catalog.php';
 
-const SETTING_DEFAULTS = [
-    'announcement_on'   => '1',
-    'announcement_text' => 'Free delivery & installation on orders above ₹10,000 | EMI available',
+// Everything that can be ticked on or off, as shown in Admin > Settings: section => [key => [label, note]].
+const SETTING_SWITCHES = [
+    'Top bar' => [
+        'announcement_on'   => ['Show the blue bar at the top of the store', 'Unticking this hides the message and both links below.'],
+        'bar_track_order'   => ['Track Order link in the bar', ''],
+        'bar_store_locator' => ['Store Locator link in the bar', ''],
+    ],
+    'Homepage boxes' => [
+        'box_delivery' => ['Free delivery & installation', 'On orders above ₹10,000'],
+        'box_warranty' => ['Genuine brand warranty', 'Authorised dealer products'],
+        'box_emi'      => ['No-Cost EMI', 'On selected cards and models'],
+        'box_support'  => ['Local service support', 'Call or WhatsApp us'],
+    ],
+    'Homepage large cards' => [
+        'promo_installation' => ['Free standard installation', 'On every split AC, delivered and fitted by our team.'],
+        'promo_emi'          => ['No-Cost EMI', 'Split big purchases into easy monthly payments.'],
+    ],
+    'Other pages' => [
+        'emi_prices'      => ['Monthly EMI price on products', '"EMI from ₹3,624/month" on product cards and the product page.'],
+        'emi_badges'      => ['No-Cost EMI in the footer and at checkout', 'EMI cannot be paid at checkout yet, where it says "Coming soon".'],
+        'ac_installation' => ['"Free standard installation included" on the Air Conditioners page', ''],
+    ],
 ];
+const SETTING_DEFAULTS = ['announcement_text' => 'Free delivery & installation on orders above ₹10,000 | EMI available'];
+
+// Whether a switch is ticked. Everything is on until someone unticks it.
+function shows(string $key): bool { return setting($key) !== '0'; }
 
 function setting(string $key): string {
     static $all = null;

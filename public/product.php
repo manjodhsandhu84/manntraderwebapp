@@ -100,7 +100,7 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
         <p class="flex flex-wrap items-baseline gap-x-gutter-md gap-y-1"><span class="font-headline text-display-lg-mobile tabular-nums"><?= money($d['price']) ?></span>
           <?php if ($off): ?><span class="font-body text-body-lg text-light-on-surface-variant line-through tabular-nums"><span class="sr-only">MRP </span><?= money($d['mrp']) ?></span><span class="font-label text-label-md text-success tabular-nums">You save <?= money($d['mrp'] - $d['price']) ?> (<?= $off ?>%)</span><?php endif; ?></p>
         <p class="font-body text-body-sm text-light-on-surface-variant">Inclusive of all taxes</p>
-        <p class="flex items-center gap-gutter-sm pt-1 font-label text-label-md text-light-primary tabular-nums"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">credit_card</span>EMI from <?= money($d['price'] / 12) ?>/month</p>
+        <?php if (shows('emi_prices')): ?><p class="flex items-center gap-gutter-sm pt-1 font-label text-label-md text-light-primary tabular-nums"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">credit_card</span>EMI from <?= money($d['price'] / 12) ?>/month</p><?php endif; ?>
       </div>
 
       <?php if ($offers): ?>

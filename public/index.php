@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../app/core/helpers.php';
 require_once __DIR__ . '/../app/core/catalog.php';
 require_once __DIR__ . '/../app/core/banners.php';
+require_once __DIR__ . '/../app/core/settings.php';
 
 $products = catalog_products();
 $banners  = banners_active();
@@ -16,12 +17,17 @@ $testimonials = catalog_testimonials();
 $maxOff = max(array_map(fn($p) => discount_pct($p['mrp'], $p['price']), $products));
 
 $slides = [
-  ['title' => 'Beat the heat with 5 Star inverter ACs', 'text' => 'Save up to ' . $maxOff . '% on Voltas, Daikin, LG and Samsung. Free standard installation included.', 'cta' => 'Shop Air Conditioners', 'href' => '/products.php?category=air-conditioners', 'img' => '/assets/img/ac.png', 'icon' => 'ac_unit'],
-  ['title' => 'Big screens, small prices', 'text' => '4K Smart LED TVs from Sony, LG and Samsung with No-Cost EMI.', 'cta' => 'Shop LED TVs', 'href' => '/products.php?category=led-tvs', 'img' => null, 'icon' => 'tv'],
+  ['title' => 'Beat the heat with 5 Star inverter ACs', 'text' => 'Save up to ' . $maxOff . '% on Voltas, Daikin, LG and Samsung.' . (shows('ac_installation') ? ' Free standard installation included.' : ''), 'cta' => 'Shop Air Conditioners', 'href' => '/products.php?category=air-conditioners', 'img' => '/assets/img/ac.png', 'icon' => 'ac_unit'],
+  ['title' => 'Big screens, small prices', 'text' => '4K Smart LED TVs from Sony, LG and Samsung' . (shows('emi_badges') ? ' with No-Cost EMI.' : '.'), 'cta' => 'Shop LED TVs', 'href' => '/products.php?category=led-tvs', 'img' => null, 'icon' => 'tv'],
   ['title' => 'Keep it fresh with new refrigerators', 'text' => 'Frost-free and direct-cool models, delivered and set up by our own team.', 'cta' => 'Shop Refrigerators', 'href' => '/products.php?category=refrigerators', 'img' => null, 'icon' => 'kitchen'],
 ];
-$trust = [['local_shipping', 'Free delivery & installation', 'On orders above ₹10,000'], ['verified_user', 'Genuine brand warranty', 'Authorised dealer products'],
-          ['credit_score', 'No-Cost EMI', 'On selected cards and models'], ['support_agent', 'Local service support', 'Call or WhatsApp us']];
+// Text for the boxes comes from SETTING_SWITCHES, so the admin sees the same words.
+$trust = [];
+foreach (['box_delivery' => 'local_shipping', 'box_warranty' => 'verified_user', 'box_emi' => 'credit_score', 'box_support' => 'support_agent'] as $k => $ic)
+    if (shows($k)) $trust[] = [$ic, ...SETTING_SWITCHES['Homepage boxes'][$k]];
+$promos = [];
+foreach (['promo_installation' => ['/products.php?category=air-conditioners', 'construction', 'bg-light-secondary-container text-light-on-secondary-container'], 'promo_emi' => ['/products.php', 'credit_score', 'bg-light-primary-container text-light-on-primary-container']] as $k => $p)
+    if (shows($k)) $promos[] = [...$p, ...SETTING_SWITCHES['Homepage large cards'][$k]];
 
 $pageTitle = 'Mann Traders: ACs, Refrigerators, TVs & Kitchen Appliances';
 include __DIR__ . '/../views/partials/header.php';
@@ -63,9 +69,10 @@ function section_head(string $title, string $sub, string $href = '', string $id 
   </section>
   <?php endif; ?>
 
-  <!-- Trust strip -->
+  <!-- Trust strip (Admin > Settings) -->
+  <?php if ($trust): ?>
   <section class="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin mt-gutter-lg">
-    <ul class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+    <ul class="grid gap-gutter-md <?= [1 => 'grid-cols-1', 2 => 'grid-cols-2', 3 => 'grid-cols-1 sm:grid-cols-3', 4 => 'grid-cols-2 lg:grid-cols-4'][count($trust)] ?>">
       <?php foreach ($trust as [$ic, $t, $d]): ?>
         <li class="flex items-center gap-gutter-sm bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
           <span class="material-symbols-outlined text-headline-md text-light-primary"><?= $ic ?></span>
@@ -74,6 +81,7 @@ function section_head(string $title, string $sub, string $href = '', string $id 
       <?php endforeach; ?>
     </ul>
   </section>
+  <?php endif; ?>
 
   <!-- Categories -->
   <section class="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin mt-section">
@@ -97,15 +105,16 @@ function section_head(string $title, string $sub, string $href = '', string $id 
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch"><?php foreach ($deals as $p) include __DIR__ . '/../views/partials/product-card.php'; ?></div>
   </section>
 
-  <!-- Promo banners -->
-  <section class="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin mt-section grid md:grid-cols-2 gap-gutter-md">
-    <a href="/products.php?category=air-conditioners" class="flex items-center justify-between gap-gutter-md rounded-lg bg-light-secondary-container text-light-on-secondary-container p-gutter-lg hover:opacity-95">
-      <div><p class="font-headline text-headline-md">Free standard installation</p><p class="font-body text-body-md mt-1">On every split AC, delivered and fitted by our team.</p></div>
-      <span class="material-symbols-outlined text-display-lg shrink-0">construction</span></a>
-    <a href="/products.php" class="flex items-center justify-between gap-gutter-md rounded-lg bg-light-primary-container text-light-on-primary-container p-gutter-lg hover:opacity-95">
-      <div><p class="font-headline text-headline-md">No-Cost EMI</p><p class="font-body text-body-md mt-1">Split big purchases into easy monthly payments.</p></div>
-      <span class="material-symbols-outlined text-display-lg shrink-0">credit_score</span></a>
+  <!-- Promo cards (Admin > Settings) -->
+  <?php if ($promos): ?>
+  <section class="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin mt-section grid <?= count($promos) > 1 ? 'md:grid-cols-2' : '' ?> gap-gutter-md">
+    <?php foreach ($promos as [$href, $ic, $cls, $t, $d]): ?>
+    <a href="<?= $href ?>" class="flex items-center justify-between gap-gutter-md rounded-lg <?= $cls ?> p-gutter-lg hover:opacity-95">
+      <div><p class="font-headline text-headline-md"><?= e($t) ?></p><p class="font-body text-body-md mt-1"><?= e($d) ?></p></div>
+      <span class="material-symbols-outlined text-display-lg shrink-0"><?= $ic ?></span></a>
+    <?php endforeach; ?>
   </section>
+  <?php endif; ?>
 
   <!-- Best sellers -->
   <section class="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin mt-section">

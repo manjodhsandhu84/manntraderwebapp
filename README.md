@@ -35,7 +35,7 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - `/checkout.php` 3-step checkout (address, delivery slot, payment) placing Cash on Delivery orders, then `/order-success.php`
 
 ## Settings
-- Admin > Settings (Super Admin and Manager): show or hide the bar at the top of the store and change its message. Saved in the `settings` table; defaults are in `app/core/settings.php`.
+- Admin > Settings (Super Admin and Manager): tick what customers see: the top bar and its links, homepage boxes and cards, EMI prices and badges, and the AC installation note. Saved in the `settings` table; the list is in `app/core/settings.php`.
 
 ## Brands and categories
 - Admin > Brands & Categories (Super Admin and Manager): tick the ones to offer in the Add Product page, and add, edit or delete custom ones. Ticks do not affect existing products or the store.

@@ -12,7 +12,7 @@
         <div class="flex flex-col gap-gutter-sm"><h4 class="font-headline text-label-lg">Customer Care &amp; Policies</h4>
           <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-primary-container">
             <li><a href="/account/orders.php" class="hover:underline">Track Your Order</a></li><li><a href="#" class="hover:underline">Return &amp; Replacement Policy</a></li>
-            <li><a href="#" class="hover:underline">Brand Warranty Support</a></li><li><a href="#" class="hover:underline">Shipping &amp; Free Installation</a></li></ul></div>
+            <li><a href="#" class="hover:underline">Brand Warranty Support</a></li><li><a href="#" class="hover:underline">Shipping &amp; Installation</a></li></ul></div>
         <div class="flex flex-col gap-gutter-sm"><h4 class="font-headline text-label-lg">Contact</h4>
           <p class="font-body text-body-sm text-light-primary-container tabular-nums">Call / WhatsApp: <a href="tel:<?= e(preg_replace('/[^+\d]/', '', $phone)) ?>" class="hover:underline"><?= e($phone) ?></a></p>
           <p class="font-body text-body-sm text-light-primary-container"><a href="mailto:<?= e($mail) ?>" class="hover:underline"><?= e($mail) ?></a></p>
@@ -22,7 +22,7 @@
         <p class="font-body text-body-sm text-light-primary-container">© <?= date('Y') ?> Mann Traders. All rights reserved.</p>
         <div class="flex flex-wrap items-center gap-gutter-sm">
           <?php foreach (['UPI','Cards','Net Banking','COD'] as $m): ?><span class="px-2.5 py-1 rounded bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm"><?= $m ?></span><?php endforeach; ?>
-          <span class="px-2.5 py-1 rounded bg-light-secondary text-light-on-secondary font-label text-label-sm">No-Cost EMI</span></div>
+          <?php if (shows('emi_badges')): ?><span class="px-2.5 py-1 rounded bg-light-secondary text-light-on-secondary font-label text-label-sm">No-Cost EMI</span><?php endif; ?></div>
       </div>
     </div>
   </footer>

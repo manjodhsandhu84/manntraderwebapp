@@ -20,7 +20,7 @@ $searchValue = $searchValue ?? '';
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf" content="<?= e(csrf_token()) ?>">
   <title><?= e($pageTitle) ?></title>
-  <meta name="description" content="Air conditioners, refrigerators, LED TVs, microwave ovens and kitchen appliances from top brands with free installation and EMI.">
+  <meta name="description" content="Air conditioners, refrigerators, LED TVs, microwave ovens and kitchen appliances from top brands, delivered from our store in Patiala.">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="/assets/js/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Commissioner:wght@400;600&display=swap" rel="stylesheet">

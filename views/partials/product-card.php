@@ -30,7 +30,7 @@ $emi = (int)round($p['price'] / 12);
         <span class="font-headline text-headline-sm text-light-on-surface tabular-nums"><?= money($p['price']) ?></span>
         <?php if ($off): ?><span class="font-body text-body-sm text-light-on-surface-variant line-through tabular-nums"><?= money($p['mrp']) ?></span><?php endif; ?>
       </div>
-      <p class="font-body text-body-sm text-light-primary font-semibold tabular-nums">EMI from <?= money($emi) ?>/month</p>
+      <?php if (shows('emi_prices')): ?><p class="font-body text-body-sm text-light-primary font-semibold tabular-nums">EMI from <?= money($emi) ?>/month</p><?php endif; ?>
     </div>
   </div>
   <button type="button" data-add-to-cart="<?= (int)$p['id'] ?>" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-secondary text-light-on-secondary font-headline font-semibold hover:opacity-90">
