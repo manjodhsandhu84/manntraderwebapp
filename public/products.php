@@ -77,7 +77,7 @@ $score = function ($p) use ($q) {
     return $s;
 };
 usort($list, match ($sort) {
-    'newest'     => fn($a, $b) => strcmp($b['created_at'], $a['created_at']),
+    'newest'     => fn($a, $b) => [$b['created_at'], (int)$b['id']] <=> [$a['created_at'], (int)$a['id']],
     'price_asc'  => fn($a, $b) => $a['price'] <=> $b['price'],
     'price_desc' => fn($a, $b) => $b['price'] <=> $a['price'],
     'rating'     => fn($a, $b) => [$b['rating'], $b['reviews']] <=> [$a['rating'], $a['reviews']],
@@ -153,7 +153,7 @@ function chk(bool $on): string { return $on ? 'checked' : ''; }
         <span class="material-symbols-outlined text-body-lg">tune</span>Filters<?= $chips ? ' (' . count($chips) . ')' : '' ?></button>
       <label class="flex items-center gap-gutter-sm">
         <span class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Sort by:</span>
-        <select name="sort" form="filters" class="rounded border border-light-outline-variant bg-light-surface-container-lowest py-2 pl-3 pr-8 text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <select name="sort" form="filters" data-submit-on-change class="rounded border border-light-outline-variant bg-light-surface-container-lowest py-2 pl-3 pr-8 text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           <?php foreach ($sortOptions as $v => $l): ?><option value="<?= $v ?>" <?= $v === $sort ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
         </select>
       </label>
