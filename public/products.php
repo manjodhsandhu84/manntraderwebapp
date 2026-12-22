@@ -23,14 +23,15 @@ if (!isset($sortOptions[$sort])) $sort = $q !== '' ? 'relevance' : 'popularity';
 $page = max(1, (int)input_str($_GET, 'page', '1'));
 
 // ---- Category and search --------------------------------------------------------------------
-$cats = catalog_categories();
-$activeCat = null;
-foreach ($cats as $c) if ($c['slug'] === $catSlug) $activeCat = $c;
+$activeCat = category_map()[$catSlug] ?? null;
+$catSlugs = $activeCat ? category_slugs_in($catSlug) : [];     // a group or category also lists what is inside it
+$types = $activeCat ? category_children($catSlug) : [];
+$parentCat = $activeCat && $activeCat['parent'] ? category_map()[$activeCat['parent']] : null;
 $notFound = $catSlug !== '' && !$activeCat;
 
 $all = catalog_products();
-$base = array_values(array_filter($all, function ($p) use ($catSlug, $q) {
-    if ($catSlug !== '' && $p['category_slug'] !== $catSlug) return false;
+$base = array_values(array_filter($all, function ($p) use ($catSlug, $catSlugs, $q) {
+    if ($catSlug !== '' && !in_array($p['category_slug'], $catSlugs, true)) return false;
     if ($q !== '') {
         $hay = strtolower($p['name'] . ' ' . $p['brand'] . ' ' . $p['model'] . ' ' . $p['category']);
         foreach (preg_split('/\s+/', strtolower($q)) as $w) if (strpos($hay, $w) === false) return false;
@@ -129,6 +130,8 @@ function chk(bool $on): string { return $on ? 'checked' : ''; }
 <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin py-gutter-lg">
   <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-body-sm text-light-on-surface-variant mb-gutter-md">
     <a href="/" class="hover:text-light-primary">Home</a>
+    <?php if ($parentCat): ?><span class="material-symbols-outlined text-body-md">chevron_right</span>
+    <a href="/products.php?category=<?= e($parentCat['slug']) ?>" class="hover:text-light-primary"><?= e($parentCat['name']) ?></a><?php endif; ?>
     <span class="material-symbols-outlined text-body-md">chevron_right</span>
     <span class="text-light-on-surface font-semibold"><?= e($title) ?></span>
   </nav>
@@ -156,6 +159,9 @@ function chk(bool $on): string { return $on ? 'checked' : ''; }
     </div>
   </div>
 
+  <?php if ($types): ?>
+  <nav aria-label="Types" class="flex flex-wrap gap-gutter-sm mb-gutter-lg"><?php foreach ($types as $t): ?><a href="/products.php?category=<?= e($t['slug']) ?>" class="px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md hover:border-light-primary hover:text-light-primary"><?= e($t['name']) ?> (<?= (int)$t['total'] ?>)</a><?php endforeach; ?></nav>
+  <?php endif; ?>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
     <aside id="filter-panel" aria-label="Filters" class="hidden lg:flex lg:col-span-3 flex-col gap-gutter-lg bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg shadow-sm">
       <form id="filters" method="get" action="/products.php" class="flex flex-col gap-gutter-lg">

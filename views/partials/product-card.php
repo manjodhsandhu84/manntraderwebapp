@@ -2,7 +2,6 @@
 require_once __DIR__ . '/../../app/core/wishlist.php';
 $off = discount_pct($p['mrp'], $p['price']);
 $emi = (int)round($p['price'] / 12);
-$icons = ['air-conditioners'=>'ac_unit','refrigerators'=>'kitchen','led-tvs'=>'tv','microwave-ovens'=>'microwave','gas-stoves-cooktops'=>'local_fire_department'];
 ?>
 <article class="h-full bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-md">
   <div class="flex flex-col gap-gutter-sm">
@@ -14,7 +13,7 @@ $icons = ['air-conditioners'=>'ac_unit','refrigerators'=>'kitchen','led-tvs'=>'t
         <?php if (!empty($p['image'])): ?>
           <img src="<?= e(asset($p['image'])) ?>" alt="<?= e($p['name']) ?>" loading="lazy" class="w-full h-full object-contain">
         <?php else: ?>
-          <span class="material-symbols-outlined text-light-outline-variant" style="font-size:88px"><?= e($icons[$p['category_slug']] ?? 'devices') ?></span>
+          <span class="material-symbols-outlined text-light-outline-variant" style="font-size:88px"><?= e(category_icon($p['category_slug'])) ?></span>
         <?php endif; ?>
       </a>
     </div>

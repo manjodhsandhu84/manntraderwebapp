@@ -79,7 +79,7 @@ function section_head(string $title, string $sub, string $href = '', string $id 
   <section class="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin mt-section">
     <?php section_head('Shop by category', 'Find the right appliance for every room'); ?>
     <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-gutter-md">
-      <?php foreach ($cats as $c): ?>
+      <?php foreach (array_slice($cats, 0, 12) as $c): ?>
         <li><a href="/products.php?category=<?= e($c['slug']) ?>" class="flex flex-col items-center gap-gutter-sm text-center bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md hover:border-light-primary h-full">
           <span class="w-16 h-16 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-headline-lg"><?= e($c['icon'] ?: 'devices') ?></span></span>
           <span class="font-headline text-label-lg"><?= e($c['name']) ?></span></a></li>

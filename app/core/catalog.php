@@ -16,11 +16,57 @@ function db(): ?PDO {
 
 function sample(): array { static $d; return $d ??= json_decode(file_get_contents(__DIR__ . '/../data/sample_data.json'), true); }
 
-function catalog_categories(): array {
+// Every active category by slug, with 'own' (products placed directly in it), 'total' (including its types) and 'parent' (a slug or null).
+function category_map(): array {
+    static $map = null;
+    if ($map !== null) return $map;
+    $rows = [];
     if ($pdo = db()) {
-        try { return $pdo->query("SELECT name, slug, icon FROM categories WHERE is_active=1 AND parent_id IS NULL ORDER BY sort_order")->fetchAll(); } catch (Throwable $e) {}
+        try {
+            $rows = $pdo->query('SELECT c.id, c.parent_id, c.name, c.slug, c.icon, (SELECT COUNT(*) FROM products p WHERE p.category_id=c.id AND p.is_active=1 AND p.stock_qty>0) AS own
+                                 FROM categories c WHERE c.is_active=1 ORDER BY c.sort_order, c.name')->fetchAll();
+        } catch (Throwable $e) { error_log('category_map failed: ' . $e->getMessage()); }
     }
-    return array_map(fn($c) => ['name' => $c['name'], 'slug' => $c['slug'], 'icon' => $c['icon']], sample()['categories']);
+    if (!$rows) {      // sample data
+        $n = array_count_values(array_column(sample()['products'], 'category_slug'));
+        foreach (sample()['categories'] as $k => $c) $rows[] = ['id' => $k + 1, 'parent_id' => null, 'name' => $c['name'], 'slug' => $c['slug'], 'icon' => $c['icon'], 'own' => $n[$c['slug']] ?? 0];
+    }
+    $slug = array_column($rows, 'slug', 'id'); $map = [];
+    foreach ($rows as $r) $map[$r['slug']] = ['name' => $r['name'], 'slug' => $r['slug'], 'icon' => $r['icon'], 'own' => (int)$r['own'], 'total' => 0, 'parent' => $slug[$r['parent_id'] ?? 0] ?? null];
+    foreach ($map as $r) for ($s = $r['slug'], $guard = 0; $s !== null && $guard < 6; $s = $map[$s]['parent'], $guard++) $map[$s]['total'] += $r['own'];
+    return $map;
+}
+
+// Groups hold other categories and sit at the top; they are not shown as ordinary categories.
+function category_is_group(string $slug): bool {
+    $map = category_map();
+    return isset($map[$slug]) && $map[$slug]['parent'] === null && in_array($slug, array_column($map, 'parent'), true);
+}
+
+// Categories for the menu, homepage and footer: only those with products, so shoppers never open an empty one.
+function catalog_categories(): array {
+    return array_values(array_filter(category_map(), fn($c) => $c['total'] > 0 && !category_is_group($c['slug']) && ($c['parent'] === null || category_is_group($c['parent']))));
+}
+
+// For the All Categories page: [['name', 'slug', 'icon', 'items' => categories with products], ...]
+function category_groups(): array {
+    $map = category_map(); $out = []; $more = [];
+    foreach (catalog_categories() as $c) {
+        if ($c['parent'] === null) { $more[] = $c; continue; }
+        $out[$c['parent']] ??= $map[$c['parent']] + ['items' => []];
+        $out[$c['parent']]['items'][] = $c;
+    }
+    $sorted = array_values(array_filter(array_map(fn($s) => $out[$s] ?? null, array_keys($map))));
+    if ($more) $sorted[] = ['name' => $out ? 'More' : 'Our products', 'slug' => '', 'icon' => 'devices', 'items' => $more];
+    return $sorted;
+}
+
+// A category's direct types that have products, and the slugs of everything inside it (itself included).
+function category_children(string $slug): array { return array_values(array_filter(category_map(), fn($c) => $c['parent'] === $slug && $c['total'] > 0)); }
+function category_slugs_in(string $slug): array {
+    $in = [$slug];
+    foreach (category_map() as $c) for ($s = $c['parent'], $guard = 0; $s !== null && $guard < 6; $s = category_map()[$s]['parent'], $guard++) if ($s === $slug) { $in[] = $c['slug']; break; }
+    return $in;
 }
 
 function catalog_products(): array {
@@ -126,7 +172,7 @@ function product_options(array $d): array {
 
 // Placeholder icon for a product without a photo.
 function category_icon(string $slug): string {
-    return ['air-conditioners' => 'ac_unit', 'refrigerators' => 'kitchen', 'led-tvs' => 'tv', 'microwave-ovens' => 'microwave', 'gas-stoves-cooktops' => 'local_fire_department'][$slug] ?? 'devices';
+    return category_map()[$slug]['icon'] ?? null ?: 'devices';
 }
 
 // Pick $n products sorted by $cmp, skipping ids already shown in an earlier section.

@@ -33,7 +33,7 @@ $st = $pdo->prepare("SELECT p.id, p.name, p.model_number, p.mrp, p.selling_price
     (SELECT image_path FROM product_images i WHERE i.product_id = p.id ORDER BY is_primary DESC, sort_order LIMIT 1) AS image
     FROM products p JOIN brands b ON b.id = p.brand_id JOIN categories c ON c.id = p.category_id WHERE $w ORDER BY p.id DESC LIMIT $per OFFSET " . (($page - 1) * $per));
 $st->execute($args); $rows = $st->fetchAll();
-$cats = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetchAll();
+$cats = $pdo->query('SELECT id, parent_id, name FROM categories ORDER BY sort_order, name')->fetchAll();
 $qs = fn(array $o = []) => '?' . http_build_query(array_filter(array_merge(['q' => $q, 'category' => $cat ?: '', 'page' => $page], $o)));
 
 $title = 'Products'; $navActive = 'products';
@@ -45,8 +45,8 @@ include __DIR__ . '/../../../views/admin/header.php';
 </div>
 <form method="get" class="flex flex-wrap gap-gutter-sm mb-gutter-md">
   <input type="search" name="q" value="<?= e($q) ?>" placeholder="Search name, model or brand" class="flex-1 min-w-[200px] rounded border border-light-outline-variant px-3 py-2 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-  <select name="category" class="rounded border border-light-outline-variant px-3 py-2"><option value="">All categories</option>
-    <?php foreach ($cats as $c): ?><option value="<?= $c['id'] ?>" <?= $cat === (int)$c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select>
+  <select name="category" class="max-w-full rounded border border-light-outline-variant px-3 py-2"><option value="">All categories</option>
+    <?= category_options($cats, $cat) ?></select>
   <button class="px-gutter-md py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-lg hover:border-light-primary">Filter</button>
 </form>
 <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-x-auto">

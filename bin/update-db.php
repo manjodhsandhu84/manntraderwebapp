@@ -4,6 +4,7 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require_once __DIR__ . '/../app/core/catalog.php';
 require_once __DIR__ . '/../app/core/spec_templates.php';
+require_once __DIR__ . '/../app/core/category_sync.php';
 $pdo = db();
 if (!$pdo) { fwrite(STDERR, "Cannot connect to the database. Check that MySQL is running, and DB_USER and DB_PASS in .env.\n"); exit(1); }
 try {
@@ -15,5 +16,7 @@ try {
     else echo "Specification length: already up to date\n";
     $added = $pdo->exec((string)file_get_contents(__DIR__ . '/../database/brands.sql'));
     echo "Brands: $added added, " . $pdo->query('SELECT COUNT(*) FROM brands')->fetchColumn() . " in total\n";
+    $added = sync_categories($pdo);
+    echo "Categories: $added added, " . $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn() . " in total\n";
 } catch (PDOException $e) { fwrite(STDERR, 'Update failed: ' . $e->getMessage() . "\n"); exit(1); }
 echo "Done.\n";

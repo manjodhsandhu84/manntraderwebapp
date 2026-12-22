@@ -7,7 +7,8 @@
           <p class="font-body text-body-sm text-light-primary-container">Your trusted electronics partner since 2001. Genuine appliances, transparent pricing, and dedicated local installation &amp; service.</p></div>
         <div class="flex flex-col gap-gutter-sm"><h4 class="font-headline text-label-lg">Shop Categories</h4>
           <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-primary-container">
-            <?php foreach ($cats as $c): ?><li><a href="/products.php?category=<?= e($c['slug']) ?>" class="hover:underline"><?= e($c['name']) ?></a></li><?php endforeach; ?></ul></div>
+            <?php foreach (array_slice($cats, 0, 6) as $c): ?><li><a href="/products.php?category=<?= e($c['slug']) ?>" class="hover:underline"><?= e($c['name']) ?></a></li><?php endforeach; ?>
+            <li><a href="/categories.php" class="hover:underline">All Categories</a></li></ul></div>
         <div class="flex flex-col gap-gutter-sm"><h4 class="font-headline text-label-lg">Customer Care &amp; Policies</h4>
           <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-primary-container">
             <li><a href="/account/orders.php" class="hover:underline">Track Your Order</a></li><li><a href="#" class="hover:underline">Return &amp; Replacement Policy</a></li>

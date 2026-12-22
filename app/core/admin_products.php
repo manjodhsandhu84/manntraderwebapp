@@ -7,6 +7,23 @@ function money_input($v): ?float {
     return is_numeric($v) && $v >= 0 && $v < 10000000 ? round((float)$v, 2) : null;
 }
 
+// <option>s for a category select, listed under their group. Types are indented under their category.
+function category_options(array $cats, int $selected): string {
+    $kids = [];
+    foreach ($cats as $c) $kids[(int)$c['parent_id']][] = $c;
+    $opt = function (array $c, string $pad = '') use ($selected, &$opt, $kids): string {
+        $h = '<option value="' . (int)$c['id'] . '"' . ((int)$c['id'] === $selected ? ' selected' : '') . '>' . $pad . e($c['name']) . '</option>';
+        foreach ($kids[(int)$c['id']] ?? [] as $k) $h .= $opt($k, $pad . '&nbsp;&nbsp;&nbsp;&nbsp;');
+        return $h;
+    };
+    $html = '';
+    foreach ($kids[0] ?? [] as $top) {
+        $in = $kids[(int)$top['id']] ?? [];
+        $html .= $in ? '<optgroup label="' . e($top['name']) . '">' . ((int)$top['id'] === $selected ? '<option value="' . (int)$top['id'] . '" selected>' . e($top['name']) . '</option>' : '') . implode('', array_map(fn($c) => $opt($c), $in)) . '</optgroup>' : $opt($top);
+    }
+    return $html;
+}
+
 // Validate the posted product form. Returns [clean values, errors by field].
 function product_validate(PDO $pdo, array $in, ?int $id): array {
     $e = []; $t = fn($k, $max) => substr(trim((string)($in[$k] ?? '')), 0, $max);

@@ -19,13 +19,14 @@ Open http://localhost:8000. With no database configured, the site shows built-in
 1. Import `database/schema.sql`, then `database/seed.sql` (phpMyAdmin > Import).
 2. Copy `.env.example` to `.env` and set `DB_USER` / `DB_PASS`.
    If you imported an older `schema.sql` before, drop the `manntraders` database first (the new one adds a column).
-3. Run `php bin/update-db.php`. It adds the full brand list (`database/brands.sql`).
+3. Run `php bin/update-db.php`. It adds the full brand list (`database/brands.sql`) and category list (`app/data/categories.php`).
 4. Reload the page. It now reads products from MySQL.
 
 Sample products, prices and reviews are placeholders. Replace them from the admin panel once it is built.
 
 ## Pages so far
 - `/` homepage
+- `/categories.php` all categories that have products, by group. Menus also show only categories with products.
 - `/products.php?category=air-conditioners` listing with brand, price, capacity/energy filters, sorting, search (`?q=`) and pagination
 - `/login.php`, `/register.php`, `/logout.php` customer accounts (see below)
 - `/product.php?slug=...` product details: photos, price, stock, quantity, key features, specifications, additional information, reviews and similar products

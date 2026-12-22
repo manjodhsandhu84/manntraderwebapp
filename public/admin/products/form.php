@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$cats   = $pdo->query('SELECT id, name, slug FROM categories ORDER BY sort_order, name')->fetchAll();
+$cats   = $pdo->query('SELECT id, parent_id, name, slug FROM categories ORDER BY sort_order, name')->fetchAll();
 $brands = $pdo->query('SELECT id, name FROM brands ORDER BY name = "Other", name')->fetchAll();
 $filterGroups = [];   // category id => attribute => [value id => label]
 foreach ($pdo->query('SELECT fa.category_id, fa.name AS attr, fv.id, fv.label FROM filter_attributes fa JOIN filter_values fv ON fv.attribute_id = fa.id ORDER BY fa.sort_order, fv.sort_order')->fetchAll() as $r)
@@ -74,14 +74,14 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
   <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
 
   <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Basic details</h2>
-    <div class="grid md:grid-cols-2 gap-gutter-md">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
       <?php inp('name', 'Product name', $v['name'], $errors, 'text', 'required maxlength="255"', 'md:col-span-2'); ?>
-      <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">Category</span>
-        <select name="category_id" required data-category class="rounded border <?= isset($errors['category_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5">
-          <option value="">Select category</option><?php foreach ($cats as $c): ?><option value="<?= $c['id'] ?>" <?= (int)$v['category_id'] === (int)$c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select><?= ferr($errors, 'category_id') ?></label>
+      <label class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md text-light-on-surface-variant">Category</span>
+        <select name="category_id" required data-category class="w-full min-w-0 rounded border <?= isset($errors['category_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5">
+          <option value="">Select category</option><?= category_options($cats, (int)$v['category_id']) ?></select><?= ferr($errors, 'category_id') ?></label>
       <div class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">Brand</span>
         <div class="flex gap-gutter-sm">
-          <select name="brand_id" class="flex-1 rounded border <?= isset($errors['brand_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5"><option value="">Select brand</option>
+          <select name="brand_id" class="flex-1 min-w-0 rounded border <?= isset($errors['brand_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5"><option value="">Select brand</option>
             <?php foreach ($brands as $b): ?><option value="<?= $b['id'] ?>" <?= (int)$v['brand_id'] === (int)$b['id'] ? 'selected' : '' ?>><?= e($b['name']) ?></option><?php endforeach; ?></select>
           <input type="text" name="new_brand" value="<?= e($v['new_brand']) ?>" placeholder="or new brand" maxlength="100" class="w-36 rounded border border-light-outline-variant px-3 py-2.5"></div><?= ferr($errors, 'brand_id') ?></div>
       <?php inp('model_number', 'Model number', $v['model_number'], $errors, 'text', 'required maxlength="100"'); inp('sku', 'SKU (optional)', $v['sku'] ?? '', $errors, 'text', 'maxlength="100"'); ?>
@@ -93,7 +93,7 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
     </div></section>
 
   <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Pricing &amp; stock</h2>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
       <?php inp('mrp', 'MRP (original price) ₹', $v['mrp'], $errors, 'text', 'required inputmode="decimal"'); inp('selling_price', 'Selling price ₹', $v['selling_price'], $errors, 'text', 'required inputmode="decimal"');
             inp('purchase_price', 'Purchase price ₹ (private)', $v['purchase_price'], $errors, 'text', 'inputmode="decimal"'); inp('stock_qty', 'Stock quantity', $v['stock_qty'], $errors, 'number', 'required min="0" step="1"');
             inp('low_stock_threshold', 'Low-stock alert at', $v['low_stock_threshold'], $errors, 'number', 'min="0" step="1"'); ?>
@@ -120,7 +120,7 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
       <p class="font-body text-body-md text-light-on-surface-variant">Fill in what you know. Empty fields are not shown to customers. Brand and model are added for you.</p>
       <?php foreach (SPEC_TEMPLATES[$c['slug']] as $group => $fields): ?>
       <fieldset class="border-t border-light-outline-variant pt-gutter-md"><legend class="font-headline text-label-lg text-light-primary pr-gutter-sm"><?= e($group) ?></legend>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
         <?php foreach ($fields as $name => [$eg, $opt]): $fid = 'spec-' . (int)$c['id'] . '-' . ++$n; $val = $tplValues[strtolower($name)] ?? ''; $long = !empty($opt['long']); ?>
           <div class="flex flex-col gap-1 <?= $long ? 'sm:col-span-2 lg:col-span-3' : '' ?>"><label for="<?= $fid ?>" class="font-label text-label-md text-light-on-surface-variant"><?= e($name) ?></label>
             <input type="hidden" name="spec_group[]" value="<?= e($group) ?>"><input type="hidden" name="spec_key[]" value="<?= e($name) ?>">
@@ -161,7 +161,7 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
     <div class="flex flex-wrap gap-gutter-sm" data-image-preview></div></section>
 
   <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Warranty, delivery &amp; visibility</h2>
-    <div class="grid md:grid-cols-2 gap-gutter-md">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
       <?php inp('warranty_info', 'Warranty information', $v['warranty_info'] ?? '', $errors, 'text', 'maxlength="255" placeholder="e.g. 1 year product, 5 years compressor"'); inp('delivery_info', 'Delivery information', $v['delivery_info'] ?? '', $errors, 'text', 'maxlength="255"'); ?>
     </div>
     <div class="flex flex-wrap gap-gutter-lg">
