@@ -4,6 +4,7 @@ $nav = [
   'dashboard' => ['/admin/index.php', 'dashboard', 'Dashboard', true],
   'products'  => ['/admin/products/index.php', 'inventory_2', 'Products', true],
   'add'       => ['/admin/products/form.php', 'add_box', 'Add Product', true],
+  'banners'   => ['/admin/banners/index.php', 'view_carousel', 'Banners', true],
   'categories'=> ['#', 'category', 'Categories', false],
   'orders'    => ['#', 'receipt_long', 'Orders', false],
   'customers' => ['#', 'group', 'Customers', false],

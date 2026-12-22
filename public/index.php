@@ -1,8 +1,10 @@
 <?php
 require_once __DIR__ . '/../app/core/helpers.php';
 require_once __DIR__ . '/../app/core/catalog.php';
+require_once __DIR__ . '/../app/core/banners.php';
 
 $products = catalog_products();
+$banners  = banners_active();
 $cats     = catalog_categories();
 $used     = [];
 $deals       = pick($products, fn($a, $b) => discount_pct($b['mrp'], $b['price']) <=> discount_pct($a['mrp'], $a['price']), 4, $used);
@@ -32,6 +34,8 @@ function section_head(string $title, string $sub, string $href = '', string $id 
 <?php } ?>
 
 <main class="flex-1">
+  <!-- Banner slider (managed in Admin > Banners). The text slides below show only if every banner is hidden. -->
+  <?php if ($banners): include __DIR__ . '/../views/partials/hero-banners.php'; else: ?>
   <!-- Hero -->
   <section aria-label="Featured offers" class="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin pt-gutter-lg">
     <div class="relative rounded-lg overflow-hidden bg-light-primary text-light-on-primary">
@@ -57,6 +61,7 @@ function section_head(string $title, string $sub, string $href = '', string $id 
       </div>
     </div>
   </section>
+  <?php endif; ?>
 
   <!-- Trust strip -->
   <section class="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin mt-gutter-lg">

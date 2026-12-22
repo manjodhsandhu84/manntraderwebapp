@@ -1,0 +1,21 @@
+/* Homepage banner slider */
+.bn{position:relative;overflow:hidden;border-radius:12px;background:#1E3A8A}
+.bn-track{display:flex;margin:0;padding:0;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.bn-track::-webkit-scrollbar{display:none}
+.bn-slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;aspect-ratio:2000/586}
+.bn-slide a,.bn-slide picture,.bn-slide img{display:block;width:100%;height:100%}
+.bn-slide img{object-fit:cover}
+.bn-slide a:focus-visible{outline-offset:-4px}
+.bn-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.92);color:#1E3A8A;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.bn-arrow:hover{background:#fff}
+.bn-arrow--prev{left:14px}.bn-arrow--next{right:14px}
+.bn-arrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bn-dots{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex}
+.bn-dots button{width:20px;height:24px;display:grid;place-items:center}
+.bn-dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;opacity:.6;box-shadow:0 0 2px rgba(0,0,0,.6)}
+.bn-dots button[aria-current=true]::before{opacity:1;background:#F97316}
+@media (max-width:639px){
+  .bn--tall .bn-slide{aspect-ratio:4/3}
+  .bn--tall .bn-slide--wide img{object-fit:contain}
+  .bn-arrow{display:none}
+}

@@ -28,6 +28,11 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - `/login.php`, `/register.php`, `/logout.php` customer accounts (see below)
 - `/checkout.php` 3-step checkout (address, delivery slot, payment) placing Cash on Delivery orders, then `/order-success.php`
 
+## Homepage banners
+- Managed in Admin > Banners (Super Admin and Manager; only a Super Admin can delete). Stored in the `banners` table, images in `public/uploads/banners/`.
+- Sizes: 2000 x 586 px for desktop, 1200 x 900 px for phones (optional).
+- PHP often limits uploads to 2 MB. For images up to 5 MB run `php -d upload_max_filesize=6M -d post_max_size=12M -S localhost:8000 -t public`, or set the same values in `php.ini` on the server.
+
 ## Checkout notes
 - Needs MySQL (it saves orders). Without it the page shows a notice and the Place Order button is disabled.
 - Only Cash on Delivery is live. UPI, card, EMI and net banking are shown as "Coming soon" until Razorpay is connected.
