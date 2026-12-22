@@ -4,6 +4,35 @@
     var m = ev.target.dataset && ev.target.dataset.confirm;
     if (m && !window.confirm(m)) ev.preventDefault();
   });
+  // Brands & Categories: search, tick a whole group, and count
+  var ticks = document.querySelector('[data-tick-form]');
+  if (ticks) {
+    var boxes = Array.prototype.slice.call(ticks.querySelectorAll('input[name="on[]"]')), search = ticks.querySelector('[data-tick-search]'), changed = false;
+    var item = function (b) { return b.closest('[data-item]'); }, seen = function (b) { return !item(b).hidden; };
+    var refresh = function () {
+      ticks.querySelector('[data-tick-count]').textContent = boxes.filter(function (b) { return b.checked; }).length + ' of ' + boxes.length + ' ticked';
+      ticks.querySelectorAll('[data-tick-master]').forEach(function (m) {
+        var mine = boxes.filter(function (b) { return m.closest('[data-tick-group]').contains(b) && seen(b); }), on = mine.filter(function (b) { return b.checked; }).length;
+        m.checked = mine.length > 0 && on === mine.length; m.indeterminate = on > 0 && on < mine.length;
+      });
+    };
+    var set = function (list, on) { list.forEach(function (b) { b.checked = on; }); changed = true; refresh(); };
+    ticks.addEventListener('change', function (ev) {
+      if (ev.target.hasAttribute('data-tick-master')) set(boxes.filter(function (b) { return ev.target.closest('[data-tick-group]').contains(b) && seen(b); }), ev.target.checked);
+      else if (ev.target.name === 'on[]') { changed = true; refresh(); }
+    });
+    ticks.querySelectorAll('[data-tick-all]').forEach(function (b) { b.addEventListener('click', function () { set(boxes.filter(seen), !!b.dataset.tickAll); }); });   // only what the search shows
+    search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase(), any = false;
+      boxes.forEach(function (b) { item(b).hidden = item(b).dataset.item.indexOf(q) < 0; });
+      ticks.querySelectorAll('[data-tick-group]').forEach(function (g) { g.hidden = !boxes.some(function (b) { return g.contains(b) && seen(b); }); any = any || !g.hidden; });
+      ticks.querySelector('[data-tick-none]').hidden = any; refresh();
+    });
+    search.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') ev.preventDefault(); });
+    ticks.addEventListener('submit', function () { changed = false; });
+    window.addEventListener('beforeunload', function (ev) { if (changed) ev.preventDefault(); });   // unsaved ticks
+    refresh();
+  }
   // Reject / cancel order: show the text box only when "Other" is chosen
   var reason = document.querySelector('[data-reason]');
   if (reason) {

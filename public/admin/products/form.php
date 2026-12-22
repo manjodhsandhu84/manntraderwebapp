@@ -43,8 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$cats   = $pdo->query('SELECT id, parent_id, name, slug FROM categories ORDER BY sort_order, name')->fetchAll();
-$brands = $pdo->query('SELECT id, name FROM brands ORDER BY name = "Other", name')->fetchAll();
+$cats   = $pdo->query('SELECT id, parent_id, name, slug, is_active FROM categories ORDER BY sort_order, name')->fetchAll();
+$brands = $pdo->query('SELECT id, name, is_active FROM brands ORDER BY name = "Other", name')->fetchAll();
+$brands = array_filter($brands, fn($b) => $b['is_active'] || (int)$b['id'] === (int)$v['brand_id']);   // ticked in Brands & Categories, or already on this product
 $filterGroups = [];   // category id => attribute => [value id => label]
 foreach ($pdo->query('SELECT fa.category_id, fa.name AS attr, fv.id, fv.label FROM filter_attributes fa JOIN filter_values fv ON fv.attribute_id = fa.id ORDER BY fa.sort_order, fv.sort_order')->fetchAll() as $r)
     $filterGroups[$r['category_id']][$r['attr']][$r['id']] = $r['label'];
@@ -73,7 +74,7 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
 <form method="post" enctype="multipart/form-data" class="flex flex-col gap-gutter-lg" data-product-form>
   <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
 
-  <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Basic details</h2>
+  <section class="<?= $card ?>"><div class="flex flex-wrap items-center justify-between gap-gutter-sm"><h2 class="font-headline text-headline-sm">Basic details</h2><a href="/admin/catalog/index.php" target="_blank" rel="noopener" class="font-label text-label-md text-light-primary hover:underline">Choose which brands and categories appear</a></div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
       <?php inp('name', 'Product name', $v['name'], $errors, 'text', 'required maxlength="255"', 'md:col-span-2'); ?>
       <label class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md text-light-on-surface-variant">Category</span>

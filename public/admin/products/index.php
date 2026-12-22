@@ -33,7 +33,7 @@ $st = $pdo->prepare("SELECT p.id, p.name, p.model_number, p.mrp, p.selling_price
     (SELECT image_path FROM product_images i WHERE i.product_id = p.id ORDER BY is_primary DESC, sort_order LIMIT 1) AS image
     FROM products p JOIN brands b ON b.id = p.brand_id JOIN categories c ON c.id = p.category_id WHERE $w ORDER BY p.id DESC LIMIT $per OFFSET " . (($page - 1) * $per));
 $st->execute($args); $rows = $st->fetchAll();
-$cats = $pdo->query('SELECT id, parent_id, name FROM categories ORDER BY sort_order, name')->fetchAll();
+$cats = $pdo->query('SELECT id, parent_id, name, 1 AS is_active FROM categories ORDER BY sort_order, name')->fetchAll();
 $qs = fn(array $o = []) => '?' . http_build_query(array_filter(array_merge(['q' => $q, 'category' => $cat ?: '', 'page' => $page], $o)));
 
 $title = 'Products'; $navActive = 'products';

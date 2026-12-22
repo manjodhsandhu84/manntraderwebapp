@@ -7,19 +7,24 @@ function money_input($v): ?float {
     return is_numeric($v) && $v >= 0 && $v < 10000000 ? round((float)$v, 2) : null;
 }
 
-// <option>s for a category select, listed under their group. Types are indented under their category.
+// <option>s for a category select, listed under their group, with types indented under their category.
+// Unticked categories (is_active = 0) are left out, except the selected one. A type stays listed when only its category is unticked.
 function category_options(array $cats, int $selected): string {
     $kids = [];
     foreach ($cats as $c) $kids[(int)$c['parent_id']][] = $c;
     $opt = function (array $c, string $pad = '') use ($selected, &$opt, $kids): string {
-        $h = '<option value="' . (int)$c['id'] . '"' . ((int)$c['id'] === $selected ? ' selected' : '') . '>' . $pad . e($c['name']) . '</option>';
-        foreach ($kids[(int)$c['id']] ?? [] as $k) $h .= $opt($k, $pad . '&nbsp;&nbsp;&nbsp;&nbsp;');
+        $sel = (int)$c['id'] === $selected; $show = $sel || !empty($c['is_active']); $h = '';
+        if ($show) $h = '<option value="' . (int)$c['id'] . '"' . ($sel ? ' selected' : '') . '>' . $pad . e($c['name']) . '</option>';
+        foreach ($kids[(int)$c['id']] ?? [] as $k) $h .= $opt($k, $show ? $pad . '&nbsp;&nbsp;&nbsp;&nbsp;' : $pad);
         return $h;
     };
     $html = '';
     foreach ($kids[0] ?? [] as $top) {
         $in = $kids[(int)$top['id']] ?? [];
-        $html .= $in ? '<optgroup label="' . e($top['name']) . '">' . ((int)$top['id'] === $selected ? '<option value="' . (int)$top['id'] . '" selected>' . e($top['name']) . '</option>' : '') . implode('', array_map(fn($c) => $opt($c), $in)) . '</optgroup>' : $opt($top);
+        if (!$in) { $html .= $opt($top); continue; }
+        $own = (int)$top['id'] === $selected ? '<option value="' . (int)$top['id'] . '" selected>' . e($top['name']) . '</option>' : '';
+        $inside = $own . implode('', array_map(fn($c) => $opt($c), $in));
+        if ($inside !== '') $html .= '<optgroup label="' . e($top['name']) . '">' . $inside . '</optgroup>';
     }
     return $html;
 }

@@ -16,7 +16,7 @@ function db(): ?PDO {
 
 function sample(): array { static $d; return $d ??= json_decode(file_get_contents(__DIR__ . '/../data/sample_data.json'), true); }
 
-// Every active category by slug, with 'own' (products placed directly in it), 'total' (including its types) and 'parent' (a slug or null).
+// Every category by slug (is_active only decides what the product form offers), with 'own' (products placed directly in it), 'total' (including its types) and 'parent' (a slug or null).
 function category_map(): array {
     static $map = null;
     if ($map !== null) return $map;
@@ -24,7 +24,7 @@ function category_map(): array {
     if ($pdo = db()) {
         try {
             $rows = $pdo->query('SELECT c.id, c.parent_id, c.name, c.slug, c.icon, (SELECT COUNT(*) FROM products p WHERE p.category_id=c.id AND p.is_active=1 AND p.stock_qty>0) AS own
-                                 FROM categories c WHERE c.is_active=1 ORDER BY c.sort_order, c.name')->fetchAll();
+                                 FROM categories c ORDER BY c.sort_order, c.name')->fetchAll();
         } catch (Throwable $e) { error_log('category_map failed: ' . $e->getMessage()); }
     }
     if (!$rows) {      // sample data
