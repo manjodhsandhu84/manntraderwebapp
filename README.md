@@ -30,6 +30,11 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - `/account/orders.php` the customer's own orders, and `/account/order-detail.php?number=...` with tracking steps (read from `orders.status` and `order_status_history`)
 - `/checkout.php` 3-step checkout (address, delivery slot, payment) placing Cash on Delivery orders, then `/order-success.php`
 
+## Orders in the admin panel
+- Admin > Orders (Super Admin and Manager): accept or reject new orders, then move them to preparing, out for delivery (or ready for pickup) and delivered. Customers see each step in My Orders.
+- Rejecting or cancelling needs a reason, which the customer sees, and puts the products back in stock.
+- For Cash on Delivery, press Cash received once the money is collected.
+
 ## Homepage banners
 - Managed in Admin > Banners (Super Admin and Manager; only a Super Admin can delete). Stored in the `banners` table, images in `public/uploads/banners/`.
 - Sizes: 2000 x 586 px for desktop, 1200 x 900 px for phones (optional).

@@ -83,7 +83,7 @@ function order_for_user(PDO $pdo, int $userId, string $number): ?array {
     $st->execute([$number, $userId]);
     if (!$o = $st->fetch()) return null;
     $o['items'] = order_items($pdo, [$o['id']])[$o['id']] ?? [];
-    $st = $pdo->prepare('SELECT status, UNIX_TIMESTAMP(created_at) AS ts FROM order_status_history WHERE order_id = ? ORDER BY id');
+    $st = $pdo->prepare('SELECT status, note, UNIX_TIMESTAMP(created_at) AS ts FROM order_status_history WHERE order_id = ? ORDER BY id');
     $st->execute([$o['id']]);
     $o['history'] = $st->fetchAll();
     return $o;
@@ -123,16 +123,19 @@ function order_payment_text(array $o): string {
     return $o['payment_status'] === 'failed' ? 'Online payment failed' : 'Online payment pending';
 }
 
-// Tracking steps: [['label', 'ts' => time or null, 'state' => done|current|todo|cancelled], ...]
+// Tracking steps: [['label', 'ts' => time or null, 'state' => done|current|todo|cancelled, 'note' => reason, only when cancelled], ...]
 function order_timeline(array $o): array {
-    $when = [];
-    foreach ($o['history'] as $h) $when[$h['status']] = (int)$h['ts'];     // the latest entry for a status wins
+    $when = []; $reason = null;
+    foreach ($o['history'] as $h) {     // the latest entry for a status wins
+        $when[$h['status']] = (int)$h['ts'];
+        if ($h['status'] === 'cancelled') $reason = $h['note'];
+    }
     $when['pending'] = (int)$o['placed_ts'];
     $flow = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'];
     $steps = [];
     if ($o['status'] === 'cancelled') {
         foreach ($flow as $s) if (isset($when[$s])) $steps[] = ['label' => order_status_label($s, $o['delivery_method']), 'ts' => $when[$s], 'state' => 'done'];
-        $steps[] = ['label' => 'Cancelled', 'ts' => $when['cancelled'] ?? null, 'state' => 'cancelled'];
+        $steps[] = ['label' => 'Cancelled', 'ts' => $when['cancelled'] ?? null, 'state' => 'cancelled', 'note' => $reason];
         return $steps;
     }
     $at = (int)array_search($o['status'], $flow, true);

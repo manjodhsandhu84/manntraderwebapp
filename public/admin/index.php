@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../app/core/admin.php';
+require_once __DIR__ . '/../../app/core/admin_orders.php';
 admin_session_boot();
 $admin = require_admin();
 $pdo = db();
@@ -14,7 +14,7 @@ $stats = [
   ['payments',    'Total sales',     money((float)$one("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE status <> 'cancelled'"))],
   ['pending_actions','Pending orders',(int)$one("SELECT COUNT(*) FROM orders WHERE status = 'pending'")],
 ];
-$recent = $pdo->query('SELECT order_number, customer_name, total_amount, status, created_at FROM orders ORDER BY id DESC LIMIT 5')->fetchAll();
+$recent = $pdo->query('SELECT id, order_number, customer_name, total_amount, status, delivery_method FROM orders ORDER BY id DESC LIMIT 5')->fetchAll();
 $low = $pdo->query('SELECT id, name, stock_qty FROM products WHERE stock_qty <= low_stock_threshold ORDER BY stock_qty LIMIT 5')->fetchAll();
 
 $title = 'Dashboard'; $navActive = 'dashboard';
@@ -35,8 +35,8 @@ include __DIR__ . '/../../views/admin/header.php';
     <?php if (!$recent): ?><p class="font-body text-body-sm text-light-on-surface-variant">No orders yet.</p><?php endif; ?>
     <?php foreach ($recent as $o): ?>
       <div class="flex justify-between gap-gutter-sm py-2 border-t border-light-outline-variant first:border-0 font-body text-body-sm">
-        <span><span class="tabular-nums font-semibold"><?= e($o['order_number']) ?></span> · <?= e($o['customer_name']) ?></span>
-        <span class="tabular-nums"><?= money($o['total_amount']) ?> · <?= e(ucfirst($o['status'])) ?></span></div>
+        <span><?php if (in_array($admin['role'], ORDER_ROLES, true)): ?><a href="/admin/orders/view.php?id=<?= (int)$o['id'] ?>" class="tabular-nums font-semibold hover:text-light-primary"><?= e($o['order_number']) ?></a><?php else: ?><span class="tabular-nums font-semibold"><?= e($o['order_number']) ?></span><?php endif; ?> · <?= e($o['customer_name']) ?></span>
+        <span class="tabular-nums"><?= money($o['total_amount']) ?> · <?= e($o['status'] === 'pending' ? 'New' : order_status_label($o['status'], $o['delivery_method'])) ?></span></div>
     <?php endforeach; ?>
   </section>
   <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">

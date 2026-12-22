@@ -1,12 +1,13 @@
 <?php
 /** Expects: $admin (array), $title (string), $navActive (string). */
+$newOrders = ($pdo = db()) ? (int)$pdo->query("SELECT COUNT(*) FROM orders WHERE status = 'pending'")->fetchColumn() : 0;
 $nav = [
   'dashboard' => ['/admin/index.php', 'dashboard', 'Dashboard', true],
   'products'  => ['/admin/products/index.php', 'inventory_2', 'Products', true],
   'add'       => ['/admin/products/form.php', 'add_box', 'Add Product', true],
   'banners'   => ['/admin/banners/index.php', 'view_carousel', 'Banners', true],
   'categories'=> ['#', 'category', 'Categories', false],
-  'orders'    => ['#', 'receipt_long', 'Orders', false],
+  'orders'    => ['/admin/orders/index.php', 'receipt_long', 'Orders', true],
   'customers' => ['#', 'group', 'Customers', false],
 ];
 ?><!DOCTYPE html>
@@ -31,7 +32,7 @@ $nav = [
     <nav aria-label="Admin" class="flex lg:flex-col gap-1 p-2 lg:p-gutter-sm overflow-x-auto no-scrollbar">
       <?php foreach ($nav as $key => [$href, $icon, $label, $live]): $on = $key === $navActive; ?>
         <?php if ($live): ?>
-          <a href="<?= $href ?>" <?= $on ? 'aria-current="page"' : '' ?> class="flex items-center gap-gutter-sm px-3 py-2.5 rounded whitespace-nowrap font-label text-label-lg <?= $on ? 'bg-white/20' : 'hover:bg-white/10' ?>"><span class="material-symbols-outlined text-headline-sm"><?= $icon ?></span><?= e($label) ?></a>
+          <a href="<?= $href ?>" <?= $on ? 'aria-current="page"' : '' ?> class="flex items-center gap-gutter-sm px-3 py-2.5 rounded whitespace-nowrap font-label text-label-lg <?= $on ? 'bg-white/20' : 'hover:bg-white/10' ?>"><span class="material-symbols-outlined text-headline-sm"><?= $icon ?></span><?= e($label) ?><?php if ($key === 'orders' && $newOrders): ?><span class="lg:ml-auto min-w-[20px] px-1.5 rounded-full bg-light-secondary text-light-on-secondary text-label-sm text-center leading-5 tabular-nums"><?= $newOrders ?><span class="sr-only"> new</span></span><?php endif; ?></a>
         <?php else: ?>
           <span class="flex items-center gap-gutter-sm px-3 py-2.5 rounded whitespace-nowrap font-label text-label-lg opacity-50 cursor-not-allowed" title="Coming soon"><span class="material-symbols-outlined text-headline-sm"><?= $icon ?></span><?= e($label) ?><span class="hidden lg:inline ml-auto text-label-sm">Soon</span></span>
         <?php endif; ?>

@@ -42,6 +42,7 @@ $dt = 'font-label text-label-md text-light-on-surface-variant';
               <?php if ($n < count($steps) - 1): ?><span class="flex-1 w-0.5 my-1 <?= $s['state'] === 'done' ? 'bg-success' : 'bg-light-outline-variant' ?>"></span><?php endif; ?></div>
             <div class="<?= $n < count($steps) - 1 ? 'pb-gutter-lg' : '' ?>">
               <p class="font-label text-label-lg <?= $s['state'] === 'todo' ? 'text-light-on-surface-variant' : '' ?>"><?= e($s['label']) ?><?= $s['state'] === 'todo' ? '<span class="sr-only"> (not yet)</span>' : '' ?></p>
+              <?php if (!empty($s['note'])): ?><p class="font-body text-body-md" style="overflow-wrap:anywhere">Reason: <?= e($s['note']) ?></p><?php endif; ?>
               <?php if ($s['ts']): ?><p class="font-body text-body-sm text-light-on-surface-variant"><?= date('j M Y, g:i A', $s['ts']) ?></p><?php endif; ?>
             </div>
           </li>
