@@ -34,7 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($imgErrors) $errors['images'] = implode(' ', $imgErrors);
         if (!$errors) {
             $res = product_save($pdo, $id, $clean, $newPaths, array_map('intval', (array)($_POST['remove_image'] ?? [])), isset($_POST['primary_image']) ? (int)$_POST['primary_image'] : null);
-            if ($res['ok']) { flash($id ? 'Product updated.' : 'Product added. It is now visible in the store.'); header('Location: /admin/products/index.php'); exit; }
+            if ($res['ok']) { $msg = $id ? 'Product updated.' : 'Product added.';
+                if ($clean['stock_qty'] === 0) flash($msg . ' Stock is 0, so customers cannot see it in the store. Edit it to add stock.', 'err');
+                elseif (!$clean['is_active']) flash($msg . ' It is hidden from the store.');
+                else flash($msg . ' It is visible in the store.'); header('Location: /admin/products/index.php'); exit; }
             $topError = $res['error'];
         } else { delete_image_files($newPaths); $topError = 'Please fix the highlighted fields.'; }
         // Keep what the admin typed.
@@ -96,8 +99,8 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
   <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Pricing &amp; stock</h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
       <?php inp('mrp', 'MRP (original price) ₹', $v['mrp'], $errors, 'text', 'required inputmode="decimal"'); inp('selling_price', 'Selling price ₹', $v['selling_price'], $errors, 'text', 'required inputmode="decimal"');
-            inp('purchase_price', 'Purchase price ₹ (private)', $v['purchase_price'], $errors, 'text', 'inputmode="decimal"'); inp('stock_qty', 'Stock quantity', $v['stock_qty'], $errors, 'number', 'required min="0" step="1"');
-            inp('low_stock_threshold', 'Low-stock alert at', $v['low_stock_threshold'], $errors, 'number', 'min="0" step="1"'); ?>
+            inp('purchase_price', 'Purchase price ₹ (private)', $v['purchase_price'], $errors, 'text', 'inputmode="decimal"'); inp('stock_qty', 'Stock quantity', $v['stock_qty'], $errors, 'text', 'required inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" title="Whole number, digits only"');
+            inp('low_stock_threshold', 'Low-stock alert at', $v['low_stock_threshold'], $errors, 'text', 'inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" title="Whole number, digits only"'); ?>
       <div class="flex flex-col justify-end"><p class="font-body text-body-sm text-light-on-surface-variant" data-discount-hint>Discount is calculated automatically.</p></div>
     </div></section>
 
