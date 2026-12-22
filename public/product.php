@@ -43,12 +43,16 @@ $h2 = 'font-headline text-headline-md md:text-headline-lg mb-gutter-md';
 
   <div class="grid lg:grid-cols-2 gap-gutter-lg lg:gap-gutter-xl items-start">
     <!-- Photos: stay in view while the details scroll -->
-    <div class="<?= $card ?> lg:sticky lg:top-36 flex flex-col gap-gutter-md min-w-0" data-gallery>
+    <div class="<?= $card ?> lg:sticky lg:top-36 lg:z-20 flex flex-col gap-gutter-md min-w-0" data-gallery>
       <div class="relative flex items-center justify-center aspect-square lg:aspect-auto lg:h-[min(480px,calc(100vh-320px))] lg:min-h-[260px]">
         <?php if ($off): ?><span class="absolute top-0 left-0 z-10 px-2.5 py-1 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-md tabular-nums"><?= $off ?>% OFF</span><?php endif; ?>
-        <?php if ($photos): ?><img data-main-photo src="<?= e(asset($photos[0])) ?>" alt="<?= e($d['name']) ?>" class="w-full h-full object-contain">
+        <?php if ($photos): ?><button type="button" data-zoom-open aria-haspopup="dialog" class="relative block w-full h-full cursor-zoom-in" aria-label="Enlarge photo of <?= e($d['name']) ?>"><img data-main-photo src="<?= e(asset($photos[0])) ?>" alt="" class="w-full h-full object-contain"><span data-zoom-lens hidden class="zoom-lens"></span></button>
         <?php else: ?><span class="material-symbols-outlined text-light-outline-variant" style="font-size:160px" aria-hidden="true"><?= e(category_icon($d['category_slug'])) ?></span><?php endif; ?>
       </div>
+      <?php if ($photos): ?>
+        <div data-zoom-pane hidden class="zoom-pane" aria-hidden="true"></div>
+        <p class="text-center font-body text-body-sm text-light-on-surface-variant" aria-hidden="true"><span class="zoom-hint-mouse">Move over the photo to zoom. Click to enlarge.</span><span class="zoom-hint-touch">Tap the photo to zoom.</span></p>
+      <?php endif; ?>
       <?php if (count($photos) > 1): $arrow = 'shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-light-primary hover:bg-light-primary-container'; ?>
         <div class="flex items-center justify-center gap-gutter-sm">
           <button type="button" data-photo-step="-1" aria-label="Previous photo" class="<?= $arrow ?>"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
@@ -106,6 +110,23 @@ $h2 = 'font-headline text-headline-md md:text-headline-lg mb-gutter-md';
       <?php endif; ?>
     </div>
   </div>
+
+  <?php if ($photos): $vb = 'viewer-btn text-light-primary'; ?>
+  <dialog data-viewer class="viewer" aria-label="Photos of <?= e($d['name']) ?>">
+    <div data-stage class="viewer-stage"><img alt="<?= e($d['name']) ?>" draggable="false"></div>
+    <div class="absolute top-3 right-3 flex gap-gutter-sm">
+      <button type="button" data-viewer-zoom="0.667" aria-label="Zoom out" class="<?= $vb ?>"><span class="material-symbols-outlined" aria-hidden="true">zoom_out</span></button>
+      <button type="button" data-viewer-zoom="1.5" aria-label="Zoom in" class="<?= $vb ?>"><span class="material-symbols-outlined" aria-hidden="true">zoom_in</span></button>
+      <button type="button" data-viewer-close autofocus aria-label="Close" class="<?= $vb ?>"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+    </div>
+    <?php if (count($photos) > 1): ?>
+      <p data-viewer-count aria-live="polite" class="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-light-surface-container font-label text-label-lg tabular-nums"></p>
+      <button type="button" data-viewer-step="-1" aria-label="Previous photo" class="<?= $vb ?> absolute left-3 top-1/2 -translate-y-1/2"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+      <button type="button" data-viewer-step="1" aria-label="Next photo" class="<?= $vb ?> absolute right-3 top-1/2 -translate-y-1/2"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+    <?php endif; ?>
+  </dialog>
+  <script src="/assets/js/product-zoom.js" defer></script>
+  <?php endif; ?>
 
   <?php if (!empty($d['description'])): ?>
   <section class="mt-section"><h2 class="<?= $h2 ?>">About this product</h2>
