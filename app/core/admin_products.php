@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/admin.php';
+require_once __DIR__ . '/spec_templates.php';
 
 function money_input($v): ?float {
     $v = str_replace([',', '₹', ' '], '', (string)$v);
@@ -39,12 +40,12 @@ function product_validate(PDO $pdo, array $in, ?int $id): array {
         if ($st->fetchColumn())            $e['sku'] = 'This SKU is already used by another product.';
     }
     // Specifications: parallel arrays, blank rows ignored.
-    $c['specs'] = [];
+    $c['specs'] = []; $maxValue = spec_value_max($pdo);
     foreach ((array)($in['spec_key'] ?? []) as $i => $k) {
-        $k = substr(trim((string)$k), 0, 120); $v = substr(trim((string)($in['spec_value'][$i] ?? '')), 0, 255);
+        $k = substr(trim((string)$k), 0, 120); $v = mb_substr(trim(str_replace("\r\n", "\n", (string)($in['spec_value'][$i] ?? ''))), 0, $maxValue);
         $g = substr(trim((string)($in['spec_group'][$i] ?? '')), 0, 100) ?: 'General';
         if ($k !== '' && $v !== '') $c['specs'][] = [$g, $k, $v];
-        if (count($c['specs']) >= 60) break;
+        if (count($c['specs']) >= 100) break;
     }
     // Filter values must belong to the chosen category.
     $c['filter_values'] = [];

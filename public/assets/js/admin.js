@@ -17,7 +17,13 @@
 
   // Show only the filters of the chosen category
   var cat = form.querySelector('[data-category]'), groups = form.querySelectorAll('[data-filter-group]'), none = form.querySelector('[data-no-filters]');
+  var templates = form.querySelectorAll('[data-spec-template]');
   function syncFilters() {
+    // Ready-made specification fields of the chosen category; the others are not submitted
+    templates.forEach(function (t) {
+      var on = t.dataset.specTemplate === cat.value; t.hidden = !on;
+      t.querySelectorAll('input, textarea').forEach(function (i) { i.disabled = !on; });
+    });
     var any = false;
     groups.forEach(function (g) {
       var on = g.dataset.filterGroup === cat.value;

@@ -31,6 +31,9 @@ $h2 = 'font-headline text-headline-md md:text-headline-lg mb-gutter-md';
   // Specification rows whose group is "Additional information" get their own full-width section.
   $extra = []; $specs = [];
   foreach ($d['specs'] as $g => $rows) { if (strcasecmp(trim($g), 'Additional information') === 0) $extra = array_merge($extra, $rows); else $specs[$g] = $rows; }
+  // Installation charges are shown beside warranty and delivery instead.
+  $install = '';
+  foreach ($extra as $n => [$k, $val]) if (strcasecmp($k, 'Installation charges') === 0) { $install = $val; unset($extra[$n]); }
   // Two columns of roughly equal height, keeping the admin's order on phones.
   $cols = [[], []]; $all = array_sum(array_map(fn($r) => count($r) + 2, $specs)); $seen = 0;
   foreach ($specs as $g => $rows) { $cols[$seen > 0 && $seen + (count($rows) + 2) / 2 > $all / 2 ? 1 : 0][$g] = $rows; $seen += count($rows) + 2; }
@@ -103,7 +106,7 @@ $h2 = 'font-headline text-headline-md md:text-headline-lg mb-gutter-md';
         <ul class="list-disc pl-5 flex flex-col gap-gutter-xs font-body text-body-md marker:text-light-secondary"><?php foreach ($d['highlights'] as $h): $kv = preg_match('/^([^:]{2,60}):\s*(.+)$/u', $h, $m) ? [$m[1], $m[2]] : null; ?><li style="overflow-wrap:anywhere"><?= $kv ? '<strong>' . e($kv[0]) . ':</strong> ' . e($kv[1]) : e($h) ?></li><?php endforeach; ?></ul></section>
       <?php endif; ?>
 
-      <?php $tiles = array_filter([['verified_user', 'Warranty', $d['warranty_info'] ?? ''], ['local_shipping', 'Delivery', $d['delivery_info'] ?? '']], fn($t) => (string)$t[2] !== ''); if ($tiles): ?>
+      <?php $tiles = array_filter([['verified_user', 'Warranty', $d['warranty_info'] ?? ''], ['local_shipping', 'Delivery', $d['delivery_info'] ?? ''], ['construction', 'Installation charges', $install]], fn($t) => (string)$t[2] !== ''); if ($tiles): ?>
       <div class="grid sm:grid-cols-2 gap-gutter-md border-t border-light-outline-variant pt-gutter-md">
         <?php foreach ($tiles as [$ic, $label, $txt]): ?><div class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true"><?= $ic ?></span><div class="min-w-0"><p class="font-label text-label-lg"><?= $label ?></p><p class="font-body text-body-md text-light-on-surface-variant" style="overflow-wrap:anywhere"><?= e($txt) ?></p></div></div><?php endforeach; ?>
       </div>
@@ -137,13 +140,13 @@ $h2 = 'font-headline text-headline-md md:text-headline-lg mb-gutter-md';
     <div class="<?= $card ?> grid gap-x-gutter-xl items-start <?= $cols[1] ? 'lg:grid-cols-2' : '' ?>">
       <?php foreach (array_filter($cols) as $col): ?><div class="min-w-0"><?php foreach ($col as $group => $rows): ?>
         <details open class="spec border-b border-light-outline-variant"><summary class="flex items-center justify-between py-gutter-md cursor-pointer font-headline text-headline-sm text-light-primary"><?= e($group) ?><span class="material-symbols-outlined spec-icon" aria-hidden="true">expand_more</span></summary>
-          <dl class="pb-gutter-md font-body text-body-md"><?php foreach ($rows as [$k, $val]): ?><div class="grid grid-cols-5 gap-gutter-md py-2"><dt class="col-span-2 font-semibold" style="overflow-wrap:anywhere"><?= e($k) ?></dt><dd class="col-span-3 text-light-on-surface-variant" style="overflow-wrap:anywhere"><?= e($val) ?></dd></div><?php endforeach; ?></dl></details>
+          <dl class="pb-gutter-md font-body text-body-md"><?php foreach ($rows as [$k, $val]): ?><div class="grid grid-cols-5 gap-gutter-md py-2"><dt class="col-span-2 font-semibold" style="overflow-wrap:anywhere"><?= e($k) ?></dt><dd class="col-span-3 text-light-on-surface-variant" style="white-space:pre-line;overflow-wrap:anywhere"><?= e($val) ?></dd></div><?php endforeach; ?></dl></details>
       <?php endforeach; ?></div><?php endforeach; ?>
     </div></section>
 
   <?php if ($extra): ?>
   <section class="mt-section"><h2 class="<?= $h2 ?>">Additional information</h2>
-    <dl class="<?= $card ?> divide-y divide-light-outline-variant font-body text-body-lg"><?php foreach ($extra as [$k, $val]): ?><div class="grid md:grid-cols-3 gap-gutter-xs md:gap-gutter-lg py-gutter-md first:pt-0 last:pb-0"><dt class="font-semibold" style="overflow-wrap:anywhere"><?= e($k) ?></dt><dd class="md:col-span-2 text-light-on-surface-variant" style="overflow-wrap:anywhere"><?= e($val) ?></dd></div><?php endforeach; ?></dl></section>
+    <dl class="<?= $card ?> divide-y divide-light-outline-variant font-body text-body-lg"><?php foreach ($extra as [$k, $val]): ?><div class="grid md:grid-cols-3 gap-gutter-xs md:gap-gutter-lg py-gutter-md first:pt-0 last:pb-0"><dt class="font-semibold" style="overflow-wrap:anywhere"><?= e($k) ?></dt><dd class="md:col-span-2 text-light-on-surface-variant" style="white-space:pre-line;overflow-wrap:anywhere"><?= e($val) ?></dd></div><?php endforeach; ?></dl></section>
   <?php endif; ?>
 
   <?php if (db()): $sort = input_str($_GET, 'sort', 'newest'); if (!isset(REVIEW_SORTS[$sort])) $sort = 'newest';

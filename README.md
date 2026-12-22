@@ -37,6 +37,10 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - Rejecting or cancelling needs a reason, which the customer sees, and puts the products back in stock.
 - For Cash on Delivery, press Cash received once the money is collected.
 
+## Product specifications
+- Choosing Air Conditioners in the product form shows ready-made specification fields. They are listed in `app/core/spec_templates.php`; add a block there to give another category its own fields.
+- After updating the code on an existing database, run `php bin/update-db.php`. It is safe to run more than once.
+
 ## Reviews
 - Only a customer whose order was delivered can review that product. Reviews appear after a Super Admin or Manager publishes them in Admin > Reviews.
 - Publishing the first review replaces a product's sample rating with the real one.

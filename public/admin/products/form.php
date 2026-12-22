@@ -43,12 +43,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$cats   = $pdo->query('SELECT id, name FROM categories ORDER BY sort_order, name')->fetchAll();
+$cats   = $pdo->query('SELECT id, name, slug FROM categories ORDER BY sort_order, name')->fetchAll();
 $brands = $pdo->query('SELECT id, name FROM brands ORDER BY name')->fetchAll();
 $filterGroups = [];   // category id => attribute => [value id => label]
 foreach ($pdo->query('SELECT fa.category_id, fa.name AS attr, fv.id, fv.label FROM filter_attributes fa JOIN filter_values fv ON fv.attribute_id = fa.id ORDER BY fa.sort_order, fv.sort_order')->fetchAll() as $r)
     $filterGroups[$r['category_id']][$r['attr']][$r['id']] = $r['label'];
-while (count($specs) < 6) $specs[] = ['General', '', ''];
+// Rows that belong to the category's ready-made fields go there; the rest stay as free rows.
+[$tplValues, $specs] = spec_split($specs, array_column($cats, 'slug', 'id')[(int)$v['category_id']] ?? '');
+$maxValue = spec_value_max($pdo);
+while (count($specs) < 3) $specs[] = ['General', '', ''];
 
 $title = $id ? 'Edit product' : 'Add product'; $navActive = $id ? 'products' : 'add';
 include __DIR__ . '/../../../views/admin/header.php';
@@ -112,15 +115,33 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
     <?php endforeach; ?></section>
 
   <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Technical specifications</h2>
+    <?php foreach ($cats as $c): if (!isset(SPEC_TEMPLATES[$c['slug']])) continue; $n = 0; ?>
+    <div data-spec-template="<?= (int)$c['id'] ?>" hidden class="flex flex-col gap-gutter-lg">
+      <p class="font-body text-body-md text-light-on-surface-variant">Fill in what you know. Empty fields are not shown to customers. Brand and model are added for you.</p>
+      <?php foreach (SPEC_TEMPLATES[$c['slug']] as $group => $fields): ?>
+      <fieldset class="border-t border-light-outline-variant pt-gutter-md"><legend class="font-headline text-label-lg text-light-primary pr-gutter-sm"><?= e($group) ?></legend>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+        <?php foreach ($fields as $name => [$eg, $opt]): $fid = 'spec-' . (int)$c['id'] . '-' . ++$n; $val = $tplValues[strtolower($name)] ?? ''; $long = !empty($opt['long']); ?>
+          <div class="flex flex-col gap-1 <?= $long ? 'sm:col-span-2 lg:col-span-3' : '' ?>"><label for="<?= $fid ?>" class="font-label text-label-md text-light-on-surface-variant"><?= e($name) ?></label>
+            <input type="hidden" name="spec_group[]" value="<?= e($group) ?>"><input type="hidden" name="spec_key[]" value="<?= e($name) ?>">
+            <?php if ($long): ?><textarea id="<?= $fid ?>" name="spec_value[]" rows="3" maxlength="<?= $maxValue ?>" placeholder="e.g. <?= e($eg) ?>" class="rounded border border-light-outline-variant px-3 py-2 text-body-md"><?= e($val) ?></textarea>
+            <?php else: ?><input type="text" id="<?= $fid ?>" name="spec_value[]" value="<?= e($val) ?>" maxlength="<?= $maxValue ?>" placeholder="e.g. <?= e($eg) ?>" <?= isset($opt['list']) ? 'list="' . $fid . '-l"' : '' ?> autocomplete="off" class="rounded border border-light-outline-variant px-3 py-2 text-body-md">
+            <?php if (isset($opt['list'])): ?><datalist id="<?= $fid ?>-l"><?php foreach ($opt['list'] as $o): ?><option value="<?= e($o) ?>"><?php endforeach; ?></datalist><?php endif; endif; ?></div>
+        <?php endforeach; ?></div></fieldset>
+      <?php endforeach; ?>
+      <?php if ($maxValue < 3000): ?><p class="font-body text-body-sm text-warning">Each field can hold up to <?= $maxValue ?> characters. For longer warranty text, run <code>php bin/update-db.php</code> once.</p><?php endif; ?>
+      <h3 class="font-headline text-label-lg border-t border-light-outline-variant pt-gutter-md">Other specifications (optional)</h3>
+    </div>
+    <?php endforeach; ?>
     <p class="font-body text-body-sm text-light-on-surface-variant">Rows with the same group are shown together. Use the group "Additional information" for longer notes such as What's in the box, Warranty or Installation.</p>
-    <datalist id="spec-groups"><?php foreach (['General', 'Power', 'Performance', 'Build', 'Measurements', 'Item details', 'Additional information'] as $g): ?><option value="<?= $g ?>"><?php endforeach; ?></datalist>
+    <datalist id="spec-groups"><?php foreach (['General', 'Power', 'AC features', 'Performance', 'Build', 'Measurements', 'Item details', 'Additional information'] as $g): ?><option value="<?= $g ?>"><?php endforeach; ?></datalist>
     <div class="flex flex-col gap-gutter-sm" data-spec-rows>
       <div class="hidden sm:grid grid-cols-12 gap-gutter-sm font-label text-label-sm text-light-on-surface-variant"><span class="col-span-3">Group</span><span class="col-span-4">Name</span><span class="col-span-5">Value</span></div>
       <?php foreach ($specs as $s): ?>
         <div class="grid grid-cols-12 gap-gutter-sm">
           <input name="spec_group[]" value="<?= e($s[0]) ?>" placeholder="General" list="spec-groups" maxlength="100" class="col-span-12 sm:col-span-3 rounded border border-light-outline-variant px-3 py-2">
           <input name="spec_key[]" value="<?= e($s[1]) ?>" placeholder="e.g. Capacity" maxlength="120" class="col-span-12 sm:col-span-4 rounded border border-light-outline-variant px-3 py-2">
-          <input name="spec_value[]" value="<?= e($s[2]) ?>" placeholder="e.g. 1.5 Ton" maxlength="255" class="col-span-12 sm:col-span-5 rounded border border-light-outline-variant px-3 py-2"></div>
+          <input name="spec_value[]" value="<?= e($s[2]) ?>" placeholder="e.g. 1.5 Ton" maxlength="<?= $maxValue ?>" class="col-span-12 sm:col-span-5 rounded border border-light-outline-variant px-3 py-2"></div>
       <?php endforeach; ?></div>
     <button type="button" data-add-spec class="self-start inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline"><span class="material-symbols-outlined text-body-lg">add</span>Add another row</button></section>
 

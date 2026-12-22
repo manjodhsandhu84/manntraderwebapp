@@ -92,10 +92,12 @@ function product_detail(string $slug): ?array {
     $d['highlights'] = array_values(array_filter(array_map('trim', preg_split('/\R/', (string)($d['highlights'] ?? '')))));
 
     // Specification table: brand, model and the category's filter values come first, unless the admin typed the same name.
-    $typed = array_map(fn($r) => strtolower($r[1]), $d['spec_rows']);
+    // "Capacity / Size" and "Capacity (tonnage)" count as the same name.
+    $plain = fn(string $k) => strtolower(trim(preg_split('#[/(]#', $k)[0]));
+    $typed = array_map(fn($r) => $plain($r[1]), $d['spec_rows']);
     $d['specs'] = [];
     foreach (['Brand' => [$d['brand']], 'Model' => [$d['model']]] + $d['attrs'] as $k => $vals)
-        if (!in_array(strtolower($k), $typed, true)) $d['specs']['General'][] = [$k, implode(', ', $vals)];
+        if (!in_array($plain($k), $typed, true)) $d['specs']['General'][] = [$k, implode(', ', $vals)];
     foreach ($d['spec_rows'] as [$g, $k, $val]) $d['specs'][$g][] = [$k, $val];
     return $d;
 }

@@ -120,7 +120,7 @@ CREATE TABLE product_specifications (
   product_id INT UNSIGNED NOT NULL,
   spec_group VARCHAR(100) NOT NULL DEFAULT 'General',
   spec_key VARCHAR(120) NOT NULL,
-  spec_value VARCHAR(255) NOT NULL,
+  spec_value VARCHAR(3000) NOT NULL,
   sort_order INT NOT NULL DEFAULT 0,
   INDEX (product_id),
   FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
