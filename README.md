@@ -1,6 +1,6 @@
 # Mann Traders Web App
 
-PHP + MySQL electronics store. Status: **homepage, product listing, customer login/sign-up and checkout built**; product detail, cart page, account pages and admin are next.
+PHP + MySQL electronics store. Status: **homepage, product listing, customer login/sign-up and checkout, product details, cart, wishlist, orders and the admin panel built**; admin categories and customers are next.
 
 ## Run it (needs PHP 8.1+)
 ```
@@ -26,6 +26,7 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - `/` homepage
 - `/products.php?category=air-conditioners` listing with brand, price, capacity/energy filters, sorting, search (`?q=`) and pagination
 - `/login.php`, `/register.php`, `/logout.php` customer accounts (see below)
+- `/product.php?slug=...` product details: photos, price, stock, quantity, key features, specifications, additional information, reviews and similar products
 - `/account/wishlist.php` saved products (sign-in needed; the heart on any product saves or removes it)
 - `/account/orders.php` the customer's own orders, and `/account/order-detail.php?number=...` with tracking steps (read from `orders.status` and `order_status_history`)
 - `/checkout.php` 3-step checkout (address, delivery slot, payment) placing Cash on Delivery orders, then `/order-success.php`
@@ -34,6 +35,10 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - Admin > Orders (Super Admin and Manager): accept or reject new orders, then move them to preparing, out for delivery (or ready for pickup) and delivered. Customers see each step in My Orders.
 - Rejecting or cancelling needs a reason, which the customer sees, and puts the products back in stock.
 - For Cash on Delivery, press Cash received once the money is collected.
+
+## Reviews
+- Only a customer whose order was delivered can review that product. Reviews appear after a Super Admin or Manager publishes them in Admin > Reviews.
+- Publishing the first review replaces a product's sample rating with the real one.
 
 ## Homepage banners
 - Managed in Admin > Banners (Super Admin and Manager; only a Super Admin can delete). Stored in the `banners` table, images in `public/uploads/banners/`.

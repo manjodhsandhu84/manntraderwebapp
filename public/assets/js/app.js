@@ -9,8 +9,8 @@
     t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 2200);
   }
   // Not signed in: go to login, come back to this page, then add the clicked product to the cart ('add') or wishlist ('wish').
-  function goLogin(productId, key) {
-    var q = new URLSearchParams({ next: location.pathname + location.search });
+  function goLogin(productId, key, next) {
+    var q = new URLSearchParams({ next: next || location.pathname + location.search });
     if (productId) q.set(key || 'add', productId);
     location.href = '/login.php?' + q.toString();
   }
@@ -30,9 +30,12 @@
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest('[data-add-to-cart]'); if (btn) {
       btn.disabled = true;
-      post('/api/cart.php', { action: 'add', product_id: btn.dataset.addToCart, qty: 1 }).then(function (r) {
-        if (r.ok) { document.querySelectorAll('[data-cart-count]').forEach(function (n) { n.textContent = r.count; n.hidden = false; }); toast('Added to cart'); }
-        else if (r.login) { goLogin(btn.dataset.addToCart); }
+      var qtyBox = btn.dataset.qtyFrom && document.getElementById(btn.dataset.qtyFrom);   // product page quantity
+      var buy = 'buyNow' in btn.dataset;     // Buy Now: put this quantity in the cart and go to checkout
+      post('/api/cart.php', { action: buy ? 'set' : 'add', product_id: btn.dataset.addToCart, qty: qtyBox ? qtyBox.value : 1 }).then(function (r) {
+        if (r.ok && buy) location.href = '/checkout.php';
+        else if (r.ok) { document.querySelectorAll('[data-cart-count]').forEach(function (n) { n.textContent = r.count; n.hidden = false; }); toast('Added to cart'); }
+        else if (r.login) { goLogin(btn.dataset.addToCart, 'add', buy && '/checkout.php'); }
         else toast(r.error || 'Could not add to cart');
       }).catch(function () { toast('Could not add to cart'); }).finally(function () { btn.disabled = false; });
     }
@@ -50,6 +53,28 @@
       }).catch(function () { toast('Could not update your wishlist'); }).finally(function () { w.disabled = false; });
     }
   });
+  // Product page photos: small photos and the arrows change the large one
+  var mainPhoto = document.querySelector('[data-main-photo]'), thumbs = Array.prototype.slice.call(document.querySelectorAll('[data-photo]')), at = 0;
+  function photo(n) {
+    at = (n + thumbs.length) % thumbs.length; mainPhoto.src = thumbs[at].dataset.photo;
+    thumbs.forEach(function (x, k) { x.setAttribute('aria-pressed', k === at ? 'true' : 'false'); });
+    var row = thumbs[at].parentNode; row.scrollLeft = thumbs[at].offsetLeft - row.offsetLeft - (row.clientWidth - thumbs[at].offsetWidth) / 2;
+  }
+  thumbs.forEach(function (t, k) { t.addEventListener('click', function () { photo(k); }); });
+  document.querySelectorAll('[data-photo-step]').forEach(function (b) { b.addEventListener('click', function () { photo(at + +b.dataset.photoStep); }); });
+  // Share: the phone's own share sheet, or copy the link
+  document.querySelectorAll('[data-share]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var url = location.origin + location.pathname + '?slug=' + encodeURIComponent(new URLSearchParams(location.search).get('slug'));
+      if (navigator.share) return navigator.share({ title: b.dataset.share, url: url }).catch(function () {});
+      if (!navigator.clipboard) return toast('Copy the link from the address bar');
+      navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { toast('Copy the link from the address bar'); });
+    });
+  });
+  // Reviews: the form stays closed until asked for
+  var reviewForm = document.querySelector('[data-review-form]'), openReview = document.querySelector('[data-open-review]');
+  if (reviewForm && location.hash !== '#write-review') { reviewForm.hidden = true; openReview.addEventListener('click', function () { reviewForm.hidden = false; }); }
+  document.querySelectorAll('[data-submit-on-change]').forEach(function (x) { x.addEventListener('change', function () { x.form.submit(); }); });
   // Listing filters: apply on change, mobile drawer
   var ff = document.getElementById('filters'), panel = document.getElementById('filter-panel');
   if (ff) ff.addEventListener('change', function () { ff.submit(); });
