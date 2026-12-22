@@ -4,8 +4,9 @@ PHP + MySQL electronics store. Status: **homepage, product listing, customer log
 
 ## Run it (needs PHP 8.1+)
 ```
-php -S localhost:8000 -t public
+php -d upload_max_filesize=6M -d post_max_size=32M -S localhost:8000 -t public
 ```
+The two `-d` settings allow a product to be saved with 8 images at once. PHP's defaults (2 MB per file, 8 MB in total) are too small.
 Open http://localhost:8000. With no database configured, the site shows built-in sample products.
 
 ## Deploying (Apache / shared hosting)
@@ -38,7 +39,7 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 ## Homepage banners
 - Managed in Admin > Banners (Super Admin and Manager; only a Super Admin can delete). Stored in the `banners` table, images in `public/uploads/banners/`.
 - Sizes: 2000 x 586 px for desktop, 1200 x 900 px for phones (optional).
-- PHP often limits uploads to 2 MB. For images up to 5 MB run `php -d upload_max_filesize=6M -d post_max_size=12M -S localhost:8000 -t public`, or set the same values in `php.ini` on the server.
+- PHP often limits uploads to 2 MB. Locally, use the start command above. On the server, `public/.user.ini` raises the limit on most shared hosting; otherwise set the same values in `php.ini`.
 
 ## Checkout notes
 - Needs MySQL (it saves orders). Without it the page shows a notice and the Place Order button is disabled.

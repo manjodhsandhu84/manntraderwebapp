@@ -49,7 +49,19 @@
 
   // Image previews (client side only)
   var inp = form.querySelector('[data-image-input]'), prev = form.querySelector('[data-image-preview]');
+  // Stop images that are too large before sending, so nothing typed in the form is lost
+  var problem = form.querySelector('[data-image-problem]');
+  function mb(n) { return (Math.ceil(n / 104857.6) / 10) + ' MB'; }
+  function checkImages() {
+    var files = Array.prototype.slice.call(inp.files), d = inp.dataset, msg = '';
+    var big = files.filter(function (f) { return f.size > +d.maxFile; }), total = files.reduce(function (n, f) { return n + f.size; }, 0);
+    if (files.length > +d.maxCount) msg = 'Choose up to ' + d.maxCount + ' images. You chose ' + files.length + '.';
+    else if (big.length) msg = 'Too large (the limit is ' + mb(+d.maxFile) + ' each): ' + big.map(function (f) { return f.name + ', ' + mb(f.size); }).join('; ') + '. Choose smaller images.';
+    else if (total > +d.maxTotal) msg = 'These images add up to ' + mb(total) + '. This server accepts ' + mb(+d.maxTotal) + ' at a time. Choose fewer now and add the rest by editing the product.';
+    problem.textContent = msg; problem.hidden = !msg; inp.setCustomValidity(msg);
+  }
   inp.addEventListener('change', function () {
+    checkImages();
     prev.innerHTML = '';
     Array.prototype.forEach.call(inp.files, function (f) {
       if (!/^image\//.test(f.type)) return;

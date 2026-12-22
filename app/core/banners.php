@@ -49,10 +49,6 @@ function banner_link_ok(string $url): bool {
     return (bool)preg_match('#^https?://#i', $url) && filter_var($url, FILTER_VALIDATE_URL) !== false;
 }
 
-function ini_bytes(string $key): int {
-    $v = trim((string)ini_get($key));
-    return (int)$v * (['k' => 1024, 'm' => 1048576, 'g' => 1073741824][strtolower(substr($v, -1))] ?? 1);
-}
 // Largest image that can really be uploaded: PHP's own limit is often only 2 MB.
 function banner_upload_limit(): int {
     $limits = array_filter([BANNER_MAX_BYTES, ini_bytes('upload_max_filesize'), ini_bytes('post_max_size')]);

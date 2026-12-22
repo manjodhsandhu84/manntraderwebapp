@@ -24,7 +24,9 @@ if ($product) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!csrf_check($_POST['csrf'] ?? null)) { $topError = 'Your session expired. Please try again.'; }
+    // When a form is bigger than post_max_size PHP drops everything, including the security token.
+    if (!$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) { $topError = 'Those images are too large together, so nothing was saved. Use smaller images, up to ' . mb_label(upload_total_limit()) . ' in total.'; }
+    elseif (!csrf_check($_POST['csrf'] ?? null)) { $topError = 'Your session expired. Please try again.'; }
     else {
         [$clean, $errors] = product_validate($pdo, $_POST, $id);
         $existingCount = count($images) - count(array_filter(array_map('intval', (array)($_POST['remove_image'] ?? [])), fn($x) => in_array($x, array_column($images, 'id'))));
@@ -130,8 +132,9 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
             <label class="flex items-center gap-1 font-body text-body-sm text-light-error"><input type="checkbox" name="remove_image[]" value="<?= (int)$im['id'] ?>" class="rounded">Remove</label></div>
         <?php endforeach; ?></div>
     <?php endif; ?>
-    <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant"><?= $images ? 'Add more images' : 'Upload images' ?> (JPG, PNG or WebP, up to 3 MB each, 8 per product). The first image becomes the main image.</span>
-      <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple data-image-input class="rounded border <?= isset($errors['images']) ? 'border-light-error' : 'border-light-outline-variant' ?> p-2"><?= ferr($errors, 'images') ?></label>
+    <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant"><?= $images ? 'Add more images' : 'Upload images' ?> (JPG, PNG or WebP, up to <?= mb_label(upload_file_limit()) ?> each, <?= UPLOAD_MAX_IMAGES ?> per product). The first image becomes the main image.</span>
+      <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple data-image-input data-max-file="<?= upload_file_limit() ?>" data-max-total="<?= upload_total_limit() ?>" data-max-count="<?= UPLOAD_MAX_IMAGES ?>" aria-describedby="image-problem" class="rounded border <?= isset($errors['images']) ? 'border-light-error' : 'border-light-outline-variant' ?> p-2"><?= ferr($errors, 'images') ?></label>
+    <p id="image-problem" role="alert" hidden data-image-problem class="font-body text-body-md text-light-error" style="overflow-wrap:anywhere"></p>
     <div class="flex flex-wrap gap-gutter-sm" data-image-preview></div></section>
 
   <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Warranty, delivery &amp; visibility</h2>

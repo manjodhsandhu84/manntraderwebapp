@@ -13,6 +13,11 @@ function money($n): string {
 }
 function discount_pct($mrp, $price): int { return $mrp > 0 && $price < $mrp ? (int)round(($mrp - $price) / $mrp * 100) : 0; }
 function asset(string $p): string { return (preg_match('#^https?://#', $p) ? $p : '/' . ltrim($p, '/')); }
+// A php.ini size such as "12M" in bytes. 0 means no limit.
+function ini_bytes(string $key): int {
+    $v = trim((string)ini_get($key));
+    return (int)$v * (['k' => 1024, 'm' => 1048576, 'g' => 1073741824][strtolower(substr($v, -1))] ?? 1);
+}
 function csrf_token(): string {
     session_boot();
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
