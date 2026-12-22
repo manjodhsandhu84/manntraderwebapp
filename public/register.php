@@ -65,4 +65,5 @@ include __DIR__ . '/../views/partials/auth-field.php';
     <p class="font-body text-body-md text-center text-light-on-surface-variant">Already have an account? <a href="/login.php<?= $qs ? '?' . e($qs) : '' ?>" class="font-semibold text-light-primary hover:underline">Log in</a></p>
   </div>
 </main>
+<script src="/assets/js/password-toggle.js" defer></script>
 <?php include __DIR__ . '/../views/partials/footer.php'; ?>
