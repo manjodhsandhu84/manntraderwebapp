@@ -9,6 +9,10 @@ const SETTING_SWITCHES = [
         'bar_track_order'   => ['Track Order link in the bar', ''],
         'bar_store_locator' => ['Store Locator link in the bar', ''],
     ],
+    'Homepage banners' => [
+        'banners_area'    => ['Show banners at the top of the homepage', 'Add, change or hide single banners in Admin > Banners.'],
+        'banners_builtin' => ['Use the built-in banner and text slides when none of yours are showing', 'Untick to show only your own banners.'],
+    ],
     'Offers' => [
         'menu_offers'   => ['Offers button in the menu', 'Opens Deals of the day on the homepage, so it also hides when that section is hidden.'],
         'deals_section' => ['Deals of the day on the homepage', 'The 4 products with the biggest discount.'],

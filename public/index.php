@@ -5,7 +5,8 @@ require_once __DIR__ . '/../app/core/banners.php';
 require_once __DIR__ . '/../app/core/settings.php';
 
 $products = catalog_products();
-$banners  = banners_active();
+$banners  = !shows('banners_area') ? [] : array_values(array_filter(banners_active(), fn($b) => (int)$b['id'] !== 0 || shows('banners_builtin')));     // id 0 is the built-in banner
+$textSlides = !$banners && shows('banners_area') && shows('banners_builtin');
 $cats     = catalog_categories();
 $used     = [];
 $deals       = !shows('deals_section') ? [] : pick($products, fn($a, $b) => discount_pct($b['mrp'], $b['price']) <=> discount_pct($a['mrp'], $a['price']), 4, $used);   // when hidden, these products stay free for the sections below
@@ -40,8 +41,10 @@ function section_head(string $title, string $sub, string $href = '', string $id 
 <?php } ?>
 
 <main class="flex-1">
-  <!-- Banner slider (managed in Admin > Banners). The text slides below show only if every banner is hidden. -->
-  <?php if ($banners): include __DIR__ . '/../views/partials/hero-banners.php'; else: ?>
+  <!-- Banner slider (managed in Admin > Banners). The text slides below show only if every banner is hidden. Both can be switched off in Admin > Settings. -->
+  <?php if ($banners): include __DIR__ . '/../views/partials/hero-banners.php'; elseif (!$textSlides): ?>
+  <h1 class="sr-only">Mann Traders: home appliances and electronics</h1>
+  <?php else: ?>
   <!-- Hero -->
   <section aria-label="Featured offers" class="max-w-7xl w-full mx-auto px-gutter-md lg:px-page-margin pt-gutter-lg">
     <div class="relative rounded-lg overflow-hidden bg-light-primary text-light-on-primary">

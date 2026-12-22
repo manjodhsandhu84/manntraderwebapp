@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../../app/core/admin.php';
 require_once __DIR__ . '/../../../app/core/banners.php';
+require_once __DIR__ . '/../../../app/core/settings.php';
 admin_session_boot();
 $admin = require_admin(['super_admin', 'manager']);
 $pdo = db(); if (!$pdo) exit('Database not connected.');
@@ -60,11 +61,12 @@ $sq = 'w-9 h-9 inline-flex items-center justify-center rounded border border-lig
     <p class="<?= $hint ?>">They slide in this order on the homepage. Customers don't see hidden ones.</p></div>
   <a href="/" target="_blank" rel="noopener" class="font-label text-label-lg text-light-primary hover:underline">View homepage</a>
 </div>
+<?php if (!shows('banners_area')): ?><div class="mb-gutter-md rounded-md border border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-3 font-body text-body-md">Banners are switched off, so customers see none of these. <a href="/admin/settings/index.php" class="font-semibold underline">Turn them on in Settings</a>.</div><?php endif; ?>
 <?php if ($topError): ?><div role="alert" class="mb-gutter-md rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3"><?= e($topError) ?><?= $failed && $_FILES ? ' Please choose any images again.' : '' ?></div><?php endif; ?>
 
 <div class="grid xl:grid-cols-3 gap-gutter-lg items-start">
   <ol class="xl:col-span-2 flex flex-col gap-gutter-md min-w-0">
-    <?php if (!$banners): ?><li class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg text-light-on-surface-variant">No banners yet. The homepage shows the built-in Shaadi Season banner until you add your first one.</li><?php endif; ?>
+    <?php if (!$banners): ?><li class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg text-light-on-surface-variant">No banners yet. <?= shows('banners_builtin') ? 'The homepage shows the built-in Shaadi Season banner until you add your first one.' : 'Add your first one to show it on the homepage.' ?></li><?php endif; ?>
     <?php foreach ($banners as $i => $b): $on = (int)$b['is_active'] === 1; ?>
       <li class="bg-light-surface-container-lowest border rounded-md overflow-hidden <?= $edit && $edit['id'] === $b['id'] ? 'border-light-primary' : 'border-light-outline-variant' ?>">
         <img src="<?= e(asset($b['image'])) ?>" alt="" loading="lazy" class="block w-full object-cover <?= $on ? '' : 'opacity-40' ?>" style="aspect-ratio:2000/586">
