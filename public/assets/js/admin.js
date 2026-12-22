@@ -4,6 +4,14 @@
     var m = ev.target.dataset && ev.target.dataset.confirm;
     if (m && !window.confirm(m)) ev.preventDefault();
   });
+  // Reject / cancel order: show the text box only when "Other" is chosen
+  var reason = document.querySelector('[data-reason]');
+  if (reason) {
+    var other = document.querySelector('[data-reason-other]'), box = other.querySelector('textarea');
+    var syncReason = function () { var on = reason.value === 'other'; other.hidden = !on; box.required = on; };
+    reason.addEventListener('change', function () { syncReason(); if (!other.hidden) box.focus(); });
+    syncReason();
+  }
   var form = document.querySelector('[data-product-form]');
   if (!form) return;
 

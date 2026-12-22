@@ -70,8 +70,12 @@ $hidden = fn(string $action) => '<input type="hidden" name="csrf" value="' . e(c
       <?php if (order_can_cancel($o)): $verb = $new ? 'Reject order' : 'Cancel order'; ?>
       <form id="reject" method="post" action="/admin/orders/view.php" data-confirm="<?= $verb ?>? This cannot be undone." class="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md"><?= $hidden('cancel') ?>
         <label for="reason" class="<?= $dt ?>">Reason to <?= $new ? 'reject' : 'cancel' ?> (the customer will see this)</label>
-        <input type="text" id="reason" name="reason" required maxlength="200" list="reasons" autocomplete="off" class="w-full rounded border border-light-outline-variant px-3 py-2.5 text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-        <datalist id="reasons"><option value="Product is out of stock"><option value="We do not deliver to this address"><option value="We could not reach you by phone"><option value="Cancelled at your request"></datalist>
+        <select id="reason" name="reason" required data-reason class="w-full rounded border border-light-outline-variant px-3 py-2.5 text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <option value="">Choose a reason</option>
+          <?php foreach (ORDER_CANCEL_REASONS as $r): ?><option value="<?= e($r) ?>"><?= e($r) ?></option><?php endforeach; ?>
+          <option value="other">Other</option></select>
+        <div data-reason-other class="flex flex-col gap-gutter-sm"><label for="reason-other" class="<?= $dt ?>">Type the reason</label>
+          <textarea id="reason-other" name="reason_other" rows="3" maxlength="200" class="w-full rounded border border-light-outline-variant px-3 py-2.5 text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea></div>
         <button class="w-full px-gutter-md py-3 rounded border border-light-error text-light-error font-headline text-label-lg hover:bg-light-error-container"><?= $verb ?></button>
       </form><?php endif; ?>
     </section>

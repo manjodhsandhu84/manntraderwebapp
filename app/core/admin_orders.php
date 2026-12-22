@@ -6,6 +6,8 @@ require_once __DIR__ . '/orders.php';
 const ORDER_ROLES = ['super_admin', 'manager'];
 // The next step for each status. Any order that is not finished can also be cancelled.
 const ORDER_NEXT = ['pending' => 'confirmed', 'confirmed' => 'processing', 'processing' => 'shipped', 'shipped' => 'delivered'];
+// Reasons offered when rejecting or cancelling. The customer sees the text, so keep it polite. "Other" is added by the form.
+const ORDER_CANCEL_REASONS = ['Product is out of stock', 'We do not deliver to this address', 'We could not reach you by phone', 'Cancelled at your request'];
 
 // Button text for moving an order to its next step.
 function order_next_action(array $o): ?string {
@@ -44,6 +46,18 @@ function order_advance(PDO $pdo, int $id, string $seen, int $adminId): void {
     });
 }
 
+// The reason picked in the form, or the typed one when "Other" is chosen.
+function order_posted_reason(): string {
+    $r = input_str($_POST, 'reason');
+    if ($r === 'other') {
+        $r = trim(input_str($_POST, 'reason_other'));
+        if ($r === '') throw new RuntimeException('Type the reason in the box when you choose Other.');
+        return $r;
+    }
+    if (!in_array($r, ORDER_CANCEL_REASONS, true)) throw new RuntimeException('Choose a reason. The customer will see it.');
+    return $r;
+}
+
 // Rejects a new order or cancels an accepted one, and puts the products back in stock.
 function order_cancel(PDO $pdo, int $id, string $seen, string $reason, int $adminId): void {
     $reason = trim($reason);
@@ -72,7 +86,7 @@ function order_handle_post(PDO $pdo, array $admin, string $back): void {
         if (!csrf_check($_POST['csrf'] ?? null) || !$id) throw new RuntimeException('Your session expired. Please try again.');
         switch (input_str($_POST, 'action')) {
             case 'advance': order_advance($pdo, $id, $seen, (int)$admin['id']); flash($seen === 'pending' ? 'Order accepted.' : 'Order updated.'); break;
-            case 'cancel':  order_cancel($pdo, $id, $seen, input_str($_POST, 'reason'), (int)$admin['id']); flash(($seen === 'pending' ? 'Order rejected.' : 'Order cancelled.') . ' The products are back in stock.'); break;
+            case 'cancel':  order_cancel($pdo, $id, $seen, order_posted_reason(), (int)$admin['id']); flash(($seen === 'pending' ? 'Order rejected.' : 'Order cancelled.') . ' The products are back in stock.'); break;
             case 'cash':    order_take_cash($pdo, $id, $seen); flash('Cash payment recorded.'); break;
         }
     } catch (PDOException $e) { error_log('order admin failed: ' . $e->getMessage()); flash('The order could not be updated. Please try again.', 'err'); }
