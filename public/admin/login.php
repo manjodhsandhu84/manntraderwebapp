@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../app/core/admin.php';
+require_once __DIR__ . '/../../views/partials/password-toggle.php';
 admin_session_boot();
 if (admin_current()) { header('Location: /admin/index.php'); exit; }
 
@@ -33,9 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
     <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">Email</span>
       <input type="email" name="email" value="<?= e($email) ?>" required autofocus autocomplete="username" class="rounded border border-light-outline-variant px-3 py-2.5 focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
-    <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">Password</span>
-      <input type="password" name="password" required autocomplete="current-password" class="rounded border border-light-outline-variant px-3 py-2.5 focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+    <div class="flex flex-col gap-1"><label for="admin-password" class="font-label text-label-md text-light-on-surface-variant">Password</label>
+      <div class="relative"><input type="password" id="admin-password" name="password" required autocomplete="current-password" class="w-full rounded border border-light-outline-variant pl-3 pr-12 py-2.5 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <?php password_toggle('admin-password'); ?></div></div>
     <button class="w-full px-gutter-lg py-3 rounded bg-light-primary text-light-on-primary font-headline text-label-lg hover:opacity-90">Sign in</button>
     <p class="font-body text-body-sm text-light-on-surface-variant text-center">Authorised staff only.</p>
   </form>
-</main></body></html>
+</main><script src="/assets/js/password-toggle.js" defer></script></body></html>

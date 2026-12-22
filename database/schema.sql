@@ -36,6 +36,15 @@ CREATE TABLE admin_users (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE admin_login_attempts (          -- failed admin sign-ins, used to lock out repeated guesses
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ip VARCHAR(45) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (ip, attempted_at),
+  INDEX (email, attempted_at)
+);
+
 CREATE TABLE categories (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   parent_id INT UNSIGNED NULL,            -- subcategories
