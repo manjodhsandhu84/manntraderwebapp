@@ -26,6 +26,7 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - `/` homepage
 - `/products.php?category=air-conditioners` listing with brand, price, capacity/energy filters, sorting, search (`?q=`) and pagination
 - `/login.php`, `/register.php`, `/logout.php` customer accounts (see below)
+- `/account/wishlist.php` saved products (sign-in needed; the heart on any product saves or removes it)
 - `/checkout.php` 3-step checkout (address, delivery slot, payment) placing Cash on Delivery orders, then `/order-success.php`
 
 ## Homepage banners

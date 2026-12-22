@@ -7,11 +7,13 @@ session_boot();
 
 $next = safe_next(input_str($_REQUEST, 'next', '/'));
 $add  = filter_var(input_str($_REQUEST, 'add'), FILTER_VALIDATE_INT) ?: null;
+$wish = filter_var(input_str($_REQUEST, 'wish'), FILTER_VALIDATE_INT) ?: null;
 if (is_logged_in()) { header('Location: ' . $next); exit; }
 
 $dbReady = db() !== null;
 $email = ''; $errors = []; $formError = '';
 $addProduct = $add ? find_product($add) : null;
+$wishProduct = $wish ? find_product($wish) : null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim(input_str($_POST, 'email'));
@@ -23,12 +25,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     else {
         try { $uid = attempt_login(db(), $email, $password); }
         catch (Throwable $e) { error_log('login failed: ' . $e->getMessage()); $uid = null; $formError = 'We could not log you in. Please try again.'; }
-        if ($uid) finish_login($uid, $next, $add, 'Welcome back!');
+        if ($uid) finish_login($uid, $next, $add, 'Welcome back!', $wish);
         if (!$formError) $formError = 'Email or password is incorrect.';
     }
 }
 
-$qs = http_build_query(array_filter(['next' => $next !== '/' ? $next : null, 'add' => $add]));
+$qs = http_build_query(array_filter(['next' => $next !== '/' ? $next : null, 'add' => $add, 'wish' => $wish]));
 $pageTitle = 'Login | Mann Traders';
 include __DIR__ . '/../views/partials/header.php';
 include __DIR__ . '/../views/partials/auth-field.php';
@@ -44,6 +46,12 @@ include __DIR__ . '/../views/partials/auth-field.php';
       <div class="flex items-center gap-gutter-sm rounded-md bg-light-primary-container/40 border border-light-outline-variant px-gutter-md py-3">
         <span class="material-symbols-outlined text-light-primary">shopping_cart</span>
         <p class="font-body text-body-sm"><strong><?= e($addProduct['name']) ?></strong> will be added to your cart after you log in.</p>
+      </div>
+    <?php endif; ?>
+    <?php if ($wishProduct): ?>
+      <div class="flex items-center gap-gutter-sm rounded-md bg-light-primary-container/40 border border-light-outline-variant px-gutter-md py-3">
+        <span class="material-symbols-outlined text-light-primary">favorite</span>
+        <p class="font-body text-body-sm"><strong><?= e($wishProduct['name']) ?></strong> will be saved to your wishlist after you log in.</p>
       </div>
     <?php endif; ?>
     <?php if ($formError): ?><div role="alert" class="rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-md"><?= e($formError) ?></div><?php endif; ?>

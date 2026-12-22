@@ -7,12 +7,14 @@ session_boot();
 
 $next = safe_next(input_str($_REQUEST, 'next', '/'));
 $add  = filter_var(input_str($_REQUEST, 'add'), FILTER_VALIDATE_INT) ?: null;
+$wish = filter_var(input_str($_REQUEST, 'wish'), FILTER_VALIDATE_INT) ?: null;
 if (is_logged_in()) { header('Location: ' . $next); exit; }
 
 $dbReady = db() !== null;
 $v = ['name' => '', 'email' => '', 'mobile' => ''];
 $errors = []; $formError = '';
 $addProduct = $add ? find_product($add) : null;
+$wishProduct = $wish ? find_product($wish) : null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($v as $k => $_) $v[$k] = trim(input_str($_POST, $k));
@@ -21,12 +23,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$formError && empty($_POST['terms'])) $errors['terms'] = 'Please accept the terms to continue.';
     if (!$formError && !$errors) {
         $res = register_user(db(), $v['name'], $v['email'], $v['mobile'], input_str($_POST, 'password'), input_str($_POST, 'confirm'));
-        if ($res['ok']) finish_login($res['user_id'], $next, $add, 'Your account is ready. Welcome, ' . strtok($v['name'], ' ') . '!');
+        if ($res['ok']) finish_login($res['user_id'], $next, $add, 'Your account is ready. Welcome, ' . strtok($v['name'], ' ') . '!', $wish);
         $errors = $res['errors']; $formError = $errors['form'] ?? '';
     }
 }
 
-$qs = http_build_query(array_filter(['next' => $next !== '/' ? $next : null, 'add' => $add]));
+$qs = http_build_query(array_filter(['next' => $next !== '/' ? $next : null, 'add' => $add, 'wish' => $wish]));
 $pageTitle = 'Create account | Mann Traders';
 include __DIR__ . '/../views/partials/header.php';
 include __DIR__ . '/../views/partials/auth-field.php';
@@ -42,6 +44,12 @@ include __DIR__ . '/../views/partials/auth-field.php';
       <div class="flex items-center gap-gutter-sm rounded-md bg-light-primary-container/40 border border-light-outline-variant px-gutter-md py-3">
         <span class="material-symbols-outlined text-light-primary">shopping_cart</span>
         <p class="font-body text-body-sm"><strong><?= e($addProduct['name']) ?></strong> will be added to your cart once your account is created.</p>
+      </div>
+    <?php endif; ?>
+    <?php if ($wishProduct): ?>
+      <div class="flex items-center gap-gutter-sm rounded-md bg-light-primary-container/40 border border-light-outline-variant px-gutter-md py-3">
+        <span class="material-symbols-outlined text-light-primary">favorite</span>
+        <p class="font-body text-body-sm"><strong><?= e($wishProduct['name']) ?></strong> will be saved to your wishlist once your account is created.</p>
       </div>
     <?php endif; ?>
     <?php if ($formError): ?><div role="alert" class="rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-md"><?= e($formError) ?></div><?php endif; ?>

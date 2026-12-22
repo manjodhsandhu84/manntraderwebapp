@@ -8,10 +8,10 @@
     var t = document.getElementById('toast'); if (!t) return;
     t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 2200);
   }
-  // Not signed in: go to login, come back to this page, and add the clicked product after login.
-  function goLogin(productId) {
+  // Not signed in: go to login, come back to this page, then add the clicked product to the cart ('add') or wishlist ('wish').
+  function goLogin(productId, key) {
     var q = new URLSearchParams({ next: location.pathname + location.search });
-    if (productId) q.set('add', productId);
+    if (productId) q.set(key || 'add', productId);
     location.href = '/login.php?' + q.toString();
   }
   // Message carried over from the previous page (login, sign-up, logout)
@@ -37,8 +37,17 @@
       }).catch(function () { toast('Could not add to cart'); }).finally(function () { btn.disabled = false; });
     }
     var w = ev.target.closest('[data-wishlist]'); if (w) {
-      var on = w.classList.toggle('text-light-secondary');
-      toast(on ? 'Saved to wishlist (login needed to keep it)' : 'Removed from wishlist');
+      var id = w.dataset.wishlist, on = w.getAttribute('aria-pressed') !== 'true';
+      w.disabled = true;
+      post('/api/wishlist.php', { action: on ? 'add' : 'remove', product_id: id }).then(function (r) {
+        if (r.login) return goLogin(id, 'wish');
+        if (!r.ok) return toast(r.error || 'Could not update your wishlist');
+        // The same product can appear in more than one section
+        document.querySelectorAll('[data-wishlist="' + id + '"]').forEach(function (b) { b.setAttribute('aria-pressed', r.saved ? 'true' : 'false'); });
+        toast(r.saved ? 'Saved to wishlist' : 'Removed from wishlist');
+        var list = w.closest('[data-wishlist-page]');
+        if (list && !r.saved) { w.closest('article').remove(); if (!list.children.length) location.reload(); }
+      }).catch(function () { toast('Could not update your wishlist'); }).finally(function () { w.disabled = false; });
     }
   });
   // Listing filters: apply on change, mobile drawer

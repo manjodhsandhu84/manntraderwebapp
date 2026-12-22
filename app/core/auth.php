@@ -111,8 +111,8 @@ function login_user(int $userId): void {
     cart_merge_saved($userId);
 }
 
-// After login or sign-up: add the product the shopper clicked "Add to Cart" on (if any), then go back where they were.
-function finish_login(int $userId, ?string $next, $addProductId, string $greeting): void {
+// After login or sign-up: add the product the shopper clicked "Add to Cart" or the heart on (if any), then go back where they were.
+function finish_login(int $userId, ?string $next, $addProductId, string $greeting, ?int $wishProductId = null): void {
     login_user($userId);
     $msg = $greeting;
     $add = filter_var($addProductId, FILTER_VALIDATE_INT);
@@ -120,6 +120,10 @@ function finish_login(int $userId, ?string $next, $addProductId, string $greetin
         $_SESSION['cart'][$add] = min(10, ($_SESSION['cart'][$add] ?? 0) + 1);
         cart_save();
         $msg .= ' Item added to your cart.';
+    }
+    if ($wishProductId && find_product($wishProductId)) {
+        require_once __DIR__ . '/wishlist.php';
+        if (wishlist_set($userId, $wishProductId, true)) $msg .= ' Item saved to your wishlist.';
     }
     $_SESSION['flash'] = $msg;
     header('Location: ' . safe_next($next));

@@ -11,3 +11,4 @@
 .opt:has(input:disabled){opacity:.6;cursor:not-allowed}.opt:has(input:disabled):hover{border-color:#C5C5D3}
 /* Edge adds its own eye icon; hide it so there is only one */
 ::-ms-reveal{display:none}
+[data-wishlist][aria-pressed=true]{color:#F97316}[data-wishlist][aria-pressed=true] .material-symbols-outlined{font-variation-settings:'FILL' 1}

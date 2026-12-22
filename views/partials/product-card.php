@@ -1,4 +1,5 @@
 <?php /** @var array $p */
+require_once __DIR__ . '/../../app/core/wishlist.php';
 $off = discount_pct($p['mrp'], $p['price']);
 $emi = (int)round($p['price'] / 12);
 $icons = ['air-conditioners'=>'ac_unit','refrigerators'=>'kitchen','led-tvs'=>'tv','microwave-ovens'=>'microwave','gas-stoves-cooktops'=>'local_fire_department'];
@@ -7,7 +8,7 @@ $icons = ['air-conditioners'=>'ac_unit','refrigerators'=>'kitchen','led-tvs'=>'t
   <div class="flex flex-col gap-gutter-sm">
     <div class="relative bg-light-surface-container-low rounded p-gutter-md flex items-center justify-center h-48 overflow-hidden">
       <?php if ($off): ?><span class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm tabular-nums"><?= $off ?>% OFF</span><?php endif; ?>
-      <button type="button" data-wishlist="<?= (int)$p['id'] ?>" aria-label="Save to wishlist" class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-secondary">
+      <button type="button" data-wishlist="<?= (int)$p['id'] ?>" aria-pressed="<?= in_array((int)$p['id'], wishlist_ids(), true) ? 'true' : 'false' ?>" aria-label="Save to wishlist" class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-secondary">
         <span class="material-symbols-outlined text-body-lg">favorite</span></button>
       <a href="/product.php?slug=<?= e($p['slug']) ?>" class="absolute inset-0 flex items-center justify-center p-gutter-md" aria-label="<?= e($p['name']) ?>">
         <?php if (!empty($p['image'])): ?>
