@@ -60,6 +60,14 @@ function shipping_fee(float $subtotal, bool $pickup): int {
     return $subtotal >= (int)cfg('FREE_DELIVERY_MIN', 10000) ? 0 : (int)cfg('DELIVERY_FEE', 499);
 }
 
+// Whether home delivery reaches a pincode. DELIVERY_PINCODES in .env lists the pincodes, or the first digits of them,
+// separated by commas (147,1410,140001). When it is empty every pincode is accepted.
+function delivery_serves(string $pincode): bool {
+    $list = array_filter(array_map('trim', explode(',', (string)cfg('DELIVERY_PINCODES', ''))), 'ctype_digit');
+    foreach ($list as $start) if (str_starts_with($pincode, $start)) return true;
+    return !$list;
+}
+
 // Delivery options. Keys are what the form posts; labels are stored on the order.
 function delivery_options(): array {
     $tom = new DateTime('tomorrow'); $d = $tom->format('j M Y');

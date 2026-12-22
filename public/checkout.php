@@ -40,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (strlen($v['city']) < 2 || strlen($v['city']) > 100)          $errors['city'] = 'Enter your city.';
     if (!in_array($v['state'], indian_states(), true))               $errors['state'] = 'Select your state.';
     if (!preg_match('/^[1-9]\d{5}$/', $v['pincode']))                $errors['pincode'] = 'Enter a 6-digit PIN code.';
+    elseif ($slots[$slotKey]['method'] === 'home' && !delivery_serves($v['pincode'])) $errors['pincode'] = 'We do not deliver to this PIN code yet. Choose Store Pickup instead.';
     if (!$payments[$payKey]['live'])                                 $errors['payment'] = 'This payment method is not available yet. Choose Cash on Delivery.';
     if (!$lines)                                                     $formError = 'Your cart is empty.';
     if (!$dbReady)                                                   $formError = 'Orders need the database. Import database/schema.sql and seed.sql, then set DB_USER and DB_PASS in .env.';

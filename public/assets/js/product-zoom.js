@@ -37,11 +37,12 @@
   }
   // Zoom to a level, keeping the point (px, py), measured from the middle of the screen, where it is
   function zoomTo(n, px, py) { n = Math.max(1, Math.min(MAX, n)); x = px - (px - x) * n / s; y = py - (py - y) * n / s; s = n; draw(); }
+  function current() { return thumbs.findIndex(function (t) { return t.getAttribute('aria-pressed') === 'true'; }); }
   function load() {
     s = 1; x = y = 0; img.src = main.src; draw();
-    if (count) count.textContent = (thumbs.findIndex(function (t) { return t.getAttribute('aria-pressed') === 'true'; }) + 1) + ' / ' + thumbs.length;
+    if (count) count.textContent = (current() + 1) + ' / ' + thumbs.length;
   }
-  function step(d) { if (thumbs.length < 2) return; gallery.querySelector('[data-photo-step="' + d + '"]').click(); load(); }
+  function step(d) { if (thumbs.length < 2) return; thumbs[(current() + +d + thumbs.length) % thumbs.length].click(); load(); }
   img.addEventListener('load', draw); addEventListener('resize', function () { if (box.open) draw(); });
   open.addEventListener('click', function () { hideHover(); box.showModal(); document.documentElement.style.overflow = 'hidden'; load(); });
   box.addEventListener('close', function () { document.documentElement.style.overflow = ''; });

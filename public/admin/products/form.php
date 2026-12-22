@@ -133,8 +133,8 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
       <h3 class="font-headline text-label-lg border-t border-light-outline-variant pt-gutter-md">Other specifications (optional)</h3>
     </div>
     <?php endforeach; ?>
-    <p class="font-body text-body-sm text-light-on-surface-variant">Rows with the same group are shown together. Use the group "Additional information" for longer notes such as What's in the box, Warranty or Installation.</p>
-    <datalist id="spec-groups"><?php foreach (['General', 'Power', 'AC features', 'Performance', 'Build', 'Measurements', 'Item details', 'Additional information'] as $g): ?><option value="<?= $g ?>"><?php endforeach; ?></datalist>
+    <p class="font-body text-body-sm text-light-on-surface-variant">Rows with the same group are shown together. Use the group "Additional information" for longer notes such as What's in the box, Warranty or Installation. Rows in the group "Offers" appear under Available Offers.</p>
+    <datalist id="spec-groups"><?php foreach (['General', 'Power', 'AC features', 'Performance', 'Build', 'Measurements', 'Item details', 'Offers', 'Additional information'] as $g): ?><option value="<?= $g ?>"><?php endforeach; ?></datalist>
     <div class="flex flex-col gap-gutter-sm" data-spec-rows>
       <div class="hidden sm:grid grid-cols-12 gap-gutter-sm font-label text-label-sm text-light-on-surface-variant"><span class="col-span-3">Group</span><span class="col-span-4">Name</span><span class="col-span-5">Value</span></div>
       <?php foreach ($specs as $s): ?>

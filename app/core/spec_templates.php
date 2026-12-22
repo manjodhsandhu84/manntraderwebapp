@@ -48,6 +48,10 @@ const SPEC_TEMPLATES = [
             'Indoor unit (H x W x D)'  => ['320 x 925 x 240 mm', []],
             'Outdoor unit (H x W x D)' => ['595 x 835 x 300 mm', []],
         ],
+        'Offers' => [
+            'Bank offer'     => ['Leave empty if there is no offer', []],
+            'Exchange offer' => ['Leave empty if there is no offer', []],
+        ],
         'Additional information' => [
             'Installation charges'  => ['Free, or the amount the customer pays', []],
             "What's in the box"     => ['Indoor unit, outdoor unit, remote control, copper pipe, user manual', ['long' => true]],

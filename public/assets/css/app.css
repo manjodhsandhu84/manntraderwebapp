@@ -17,7 +17,7 @@
 .stars>span{position:absolute;inset:0 auto 0 0;overflow:hidden;color:#F97316}
 .spec>summary{list-style:none}.spec>summary::-webkit-details-marker{display:none}.spec-icon{transition:transform .15s}.spec[open] .spec-icon{transform:rotate(180deg)}
 .zoom-lens{position:absolute;pointer-events:none;background:rgba(30,58,138,.15);border:1px solid #1E3A8A}
-.zoom-pane{position:absolute;top:0;left:calc(100% + 32px);width:100%;height:100%;min-height:440px;z-index:30;pointer-events:none;background:#fff no-repeat;border:1px solid #C5C5D3;border-radius:12px;box-shadow:0 10px 30px rgba(26,27,33,.2)}
+.zoom-pane{position:absolute;top:0;left:calc(100% + 32px);width:140%;height:100%;min-height:440px;z-index:30;pointer-events:none;background:#fff no-repeat;border:1px solid #C5C5D3;border-radius:12px;box-shadow:0 10px 30px rgba(26,27,33,.2)}
 .zoom-hint-mouse{display:none}@media (hover:hover) and (pointer:fine) and (min-width:1024px){.zoom-hint-mouse{display:inline}.zoom-hint-touch{display:none}}
 .viewer{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:hidden}
 .viewer-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}

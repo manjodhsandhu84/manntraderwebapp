@@ -32,7 +32,7 @@ $nav = [
       <div class="w-9 h-9 rounded bg-light-surface-container-lowest text-light-primary flex items-center justify-center"><span class="material-symbols-outlined text-headline-sm">bolt</span></div>
       <div class="leading-tight"><p class="font-headline text-label-lg">Mann Traders</p><p class="font-label text-label-sm text-light-primary-container">Admin Panel</p></div>
     </div>
-    <nav aria-label="Admin" class="flex lg:flex-col gap-1 p-2 lg:p-gutter-sm overflow-x-auto no-scrollbar">
+    <nav aria-label="Admin" class="relative flex lg:flex-col gap-1 p-2 lg:p-gutter-sm overflow-x-auto no-scrollbar">
       <?php foreach ($nav as $key => [$href, $icon, $label, $live]): $on = $key === $navActive; ?>
         <?php if ($live): ?>
           <a href="<?= $href ?>" <?= $on ? 'aria-current="page"' : '' ?> class="flex items-center gap-gutter-sm px-3 py-2.5 rounded whitespace-nowrap font-label text-label-lg <?= $on ? 'bg-white/20' : 'hover:bg-white/10' ?>"><span class="material-symbols-outlined text-headline-sm"><?= $icon ?></span><?= e($label) ?><?php if (!empty($badges[$key])): ?><span class="lg:ml-auto min-w-[20px] px-1.5 rounded-full bg-light-secondary text-light-on-secondary text-label-sm text-center leading-5 tabular-nums"><?= $badges[$key] ?><span class="sr-only"> new</span></span><?php endif; ?></a>

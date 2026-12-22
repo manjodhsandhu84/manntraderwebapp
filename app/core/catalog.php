@@ -102,6 +102,28 @@ function product_detail(string $slug): ?array {
     return $d;
 }
 
+// Choices such as capacity or energy rating: [attribute => [label => slug of that model, or null for this product]].
+// Each other label links to the same brand's model that differs least from this one.
+function product_options(array $d): array {
+    $flat = fn(array $attrs) => array_map(fn($v) => (string)($v[0] ?? ''), $attrs);
+    $own = $flat($d['attrs'] ?? []); $out = []; $best = [];
+    foreach ($own as $a => $label) $out[$a][$label] = null;
+    foreach (catalog_products() as $p) {
+        if ((int)$p['id'] === (int)$d['id'] || $p['brand'] !== $d['brand'] || $p['category_slug'] !== $d['category_slug']) continue;
+        $their = $flat($p['attrs']);
+        foreach ($own as $a => $label) {
+            $v = $their[$a] ?? '';
+            if ($v === '' || $v === $label) continue;
+            $score = 0;
+            foreach ($own as $b => $x) if ($b !== $a && ($their[$b] ?? null) === $x) $score++;
+            if ($score > ($best[$a][$v] ?? -1)) { $best[$a][$v] = $score; $out[$a][$v] = $p['slug']; }
+        }
+    }
+    foreach ($out as &$o) uksort($o, 'strnatcasecmp');
+    unset($o);
+    return $out;
+}
+
 // Placeholder icon for a product without a photo.
 function category_icon(string $slug): string {
     return ['air-conditioners' => 'ac_unit', 'refrigerators' => 'kitchen', 'led-tvs' => 'tv', 'microwave-ovens' => 'microwave', 'gas-stoves-cooktops' => 'local_fire_department'][$slug] ?? 'devices';

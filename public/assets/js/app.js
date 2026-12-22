@@ -53,15 +53,26 @@
       }).catch(function () { toast('Could not update your wishlist'); }).finally(function () { w.disabled = false; });
     }
   });
-  // Product page photos: small photos and the arrows change the large one
+  // Product page photos: small photos change the large one
   var mainPhoto = document.querySelector('[data-main-photo]'), thumbs = Array.prototype.slice.call(document.querySelectorAll('[data-photo]')), at = 0;
   function photo(n) {
     at = (n + thumbs.length) % thumbs.length; mainPhoto.src = thumbs[at].dataset.photo;
     thumbs.forEach(function (x, k) { x.setAttribute('aria-pressed', k === at ? 'true' : 'false'); });
-    var row = thumbs[at].parentNode; row.scrollLeft = thumbs[at].offsetLeft - row.offsetLeft - (row.clientWidth - thumbs[at].offsetWidth) / 2;
   }
   thumbs.forEach(function (t, k) { t.addEventListener('click', function () { photo(k); }); });
-  document.querySelectorAll('[data-photo-step]').forEach(function (b) { b.addEventListener('click', function () { photo(at + +b.dataset.photoStep); }); });
+  // Product page: check delivery to a pincode
+  var pinForm = document.querySelector('[data-pincode-form]');
+  if (pinForm) pinForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var msg = pinForm.querySelector('[data-pincode-msg]'), qty = document.getElementById('qty');
+    function say(ok, text) {
+      var icon = document.createElement('span'); icon.className = 'material-symbols-outlined text-body-lg'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = ok ? 'check_circle' : 'error';
+      msg.replaceChildren(icon, document.createTextNode(text));
+      msg.classList.remove('text-light-on-surface-variant'); msg.classList.toggle('text-success', ok); msg.classList.toggle('text-light-error', !ok);
+    }
+    var q = new URLSearchParams({ pincode: pinForm.querySelector('input').value.trim(), qty: qty.value, product_id: document.querySelector('[data-buy-now]').dataset.addToCart });
+    fetch('/api/delivery.php?' + q).then(function (r) { return r.json(); }).then(function (r) { say(r.ok, r.message); }).catch(function () { say(false, 'Could not check right now. Please try again.'); });
+  });
   // Share: the phone's own share sheet, or copy the link
   document.querySelectorAll('[data-share]').forEach(function (b) {
     b.addEventListener('click', function () {

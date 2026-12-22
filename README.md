@@ -41,6 +41,9 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - Choosing Air Conditioners in the product form shows ready-made specification fields. They are listed in `app/core/spec_templates.php`; add a block there to give another category its own fields.
 - After updating the code on an existing database, run `php bin/update-db.php`. It is safe to run more than once.
 
+- Capacity, energy rating and similar buttons on the product page link to the same brand's other models. They come from the Filters ticked on each product.
+- Specification rows in the group `Offers` appear under Available Offers.
+
 ## Reviews
 - Only a customer whose order was delivered can review that product. Reviews appear after a Super Admin or Manager publishes them in Admin > Reviews.
 - Publishing the first review replaces a product's sample rating with the real one.
@@ -56,7 +59,7 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - Delivery is free on orders of Rs 10,000 or more, otherwise Rs 499 (store pickup is always free). Change with `FREE_DELIVERY_MIN` and `DELIVERY_FEE` in `.env`.
 - Prices and stock are re-checked from the database inside the order transaction.
 - Checkout needs a signed-in customer. Name, email and mobile are pre-filled from the account, and the order is linked to it (`orders.user_id`).
-- To try it before the cart page exists: log in, click Add to Cart on any product, then open `/checkout.php`.
+- Home delivery can be limited to certain pincodes with `DELIVERY_PINCODES` in `.env`. The product page's delivery check and checkout both use it.
 
 ## Customer accounts
 - **Login / Sign up** in the header opens `/login.php`, with a link to `/register.php` (name, email, mobile, password).
