@@ -23,3 +23,22 @@
 .viewer-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .viewer-stage img{width:auto;height:auto;max-width:100%;max-height:100%;will-change:transform;pointer-events:none}
 .viewer-btn{width:44px;height:44px;border-radius:999px;background:#fff;border:1px solid #C5C5D3;display:flex;align-items:center;justify-content:center}.viewer-btn:hover{border-color:#1E3A8A}.viewer-btn:disabled{opacity:.4}
+/* Admin sales graphs */
+.chart{display:flex;gap:8px;height:240px;padding:10px 0 24px;border-radius:8px}
+.chart:focus-visible{outline:2px solid #1E3A8A;outline-offset:2px}
+.chart-axis{position:relative;width:48px;flex:none;font-size:12px;color:#444651}
+.chart-axis span{position:absolute;right:0;transform:translateY(50%);line-height:1;white-space:nowrap}
+.chart-plot{position:relative;flex:1;min-width:0;display:flex}
+.chart-plot>i{position:absolute;left:0;right:0;height:1px;background:#E3E1E9}
+.chart-plot>i:first-child{background:#757682}
+.chart-col{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0 1px}
+.chart-col b{width:100%;max-width:24px;min-height:0;background:#2F55C4;border-radius:4px 4px 0 0}
+.chart-col.on{background:rgba(47,85,196,.1)}
+.chart-col.on b{background:#1E3A8A}
+.chart-col span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;font-size:12px;line-height:1;color:#444651}
+.chart-tip{position:absolute;z-index:5;top:0;pointer-events:none;background:#1A1B21;color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.35;white-space:nowrap}
+.chart-tip strong,.chart-tip span{display:block}
+.chart-row{height:8px;margin-top:4px}
+.chart-row b{display:block;height:100%;min-width:2px;background:#2F55C4;border-radius:0 4px 4px 0}
+@media (forced-colors:active){.chart-col b,.chart-row b{forced-color-adjust:none}}
+@media (max-width:480px){[data-sales=year] .chart-col:nth-of-type(even)>span{display:none}}

@@ -29,6 +29,7 @@ include __DIR__ . '/../../views/admin/header.php';
     </div>
   <?php endforeach; ?>
 </div>
+<?php include __DIR__ . '/../../views/admin/sales.php'; ?>
 <div class="grid lg:grid-cols-2 gap-gutter-lg">
   <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
     <h2 class="font-headline text-label-lg mb-gutter-sm">Recent orders</h2>
