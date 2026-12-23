@@ -47,7 +47,7 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - For Cash on Delivery, press Cash received once the money is collected.
 
 ## Product specifications
-- Choosing Air Conditioners in the product form shows ready-made specification fields. They are listed in `app/core/spec_templates.php`; add a block there to give another category its own fields.
+- Choosing a category in the product form shows ready-made specification fields for it. Main appliance types have their own set, sub-types share it, and the rest use a basic set. Edit them in `app/core/spec_templates.php`.
 - After updating the code on an existing database, run `php bin/update-db.php`. It is safe to run more than once.
 
 - Capacity, energy rating and similar buttons on the product page link to the same brand's other models. They come from the Filters ticked on each product.

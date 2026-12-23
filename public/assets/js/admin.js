@@ -50,7 +50,7 @@
   function syncFilters() {
     // Ready-made specification fields of the chosen category; the others are not submitted
     templates.forEach(function (t) {
-      var on = t.dataset.specTemplate === cat.value; t.hidden = !on;
+      var on = cat.value !== '' && t.dataset.specTemplate.split(' ').indexOf(cat.value) >= 0; t.hidden = !on;
       t.querySelectorAll('input, textarea').forEach(function (i) { i.disabled = !on; });
     });
     var any = false;

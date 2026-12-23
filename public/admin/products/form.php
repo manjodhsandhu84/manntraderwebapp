@@ -53,7 +53,8 @@ $filterGroups = [];   // category id => attribute => [value id => label]
 foreach ($pdo->query('SELECT fa.category_id, fa.name AS attr, fv.id, fv.label FROM filter_attributes fa JOIN filter_values fv ON fv.attribute_id = fa.id ORDER BY fa.sort_order, fv.sort_order')->fetchAll() as $r)
     $filterGroups[$r['category_id']][$r['attr']][$r['id']] = $r['label'];
 // Rows that belong to the category's ready-made fields go there; the rest stay as free rows.
-[$tplValues, $specs] = spec_split($specs, array_column($cats, 'slug', 'id')[(int)$v['category_id']] ?? '');
+$sets = spec_sets($cats);
+[$tplValues, $specs] = spec_split($specs, $sets[(int)$v['category_id']] ?? null);
 $maxValue = spec_value_max($pdo);
 while (count($specs) < 3) $specs[] = ['General', '', ''];
 
@@ -119,13 +120,13 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
     <?php endforeach; ?></section>
 
   <section class="<?= $card ?>"><h2 class="font-headline text-headline-sm">Technical specifications</h2>
-    <?php foreach ($cats as $c): if (!isset(SPEC_TEMPLATES[$c['slug']])) continue; $n = 0; ?>
-    <div data-spec-template="<?= (int)$c['id'] ?>" hidden class="flex flex-col gap-gutter-lg">
+    <?php foreach (array_keys(SPEC_TEMPLATES) as $set): $ids = array_keys($sets, $set, true); if (!$ids) continue; $n = 0; ?>
+    <div data-spec-template="<?= implode(' ', $ids) ?>" hidden class="flex flex-col gap-gutter-lg">
       <p class="font-body text-body-md text-light-on-surface-variant">Fill in what you know. Empty fields are not shown to customers. Brand and model are added for you.</p>
-      <?php foreach (SPEC_TEMPLATES[$c['slug']] as $group => $fields): ?>
+      <?php foreach (spec_template($set) as $group => $fields): ?>
       <fieldset class="border-t border-light-outline-variant pt-gutter-md"><legend class="font-headline text-label-lg text-light-primary pr-gutter-sm"><?= e($group) ?></legend>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
-        <?php foreach ($fields as $name => [$eg, $opt]): $fid = 'spec-' . (int)$c['id'] . '-' . ++$n; $val = $tplValues[strtolower($name)] ?? ''; $long = !empty($opt['long']); ?>
+        <?php foreach ($fields as $name => [$eg, $opt]): $fid = 'spec-' . $set . '-' . ++$n; $val = $tplValues[strtolower($name)] ?? ''; $long = !empty($opt['long']); ?>
           <div class="flex flex-col gap-1 <?= $long ? 'sm:col-span-2 lg:col-span-3' : '' ?>"><label for="<?= $fid ?>" class="font-label text-label-md text-light-on-surface-variant"><?= e($name) ?></label>
             <input type="hidden" name="spec_group[]" value="<?= e($group) ?>"><input type="hidden" name="spec_key[]" value="<?= e($name) ?>">
             <?php if ($long): ?><textarea id="<?= $fid ?>" name="spec_value[]" rows="3" maxlength="<?= $maxValue ?>" placeholder="e.g. <?= e($eg) ?>" class="rounded border border-light-outline-variant px-3 py-2 text-body-md"><?= e($val) ?></textarea>
