@@ -56,7 +56,7 @@ foreach ($pdo->query('SELECT fa.category_id, fa.name AS attr, fv.id, fv.label FR
 $sets = spec_sets($cats);
 [$tplValues, $specs] = spec_split($specs, $sets[(int)$v['category_id']] ?? null);
 $maxValue = spec_value_max($pdo);
-while (count($specs) < 3) $specs[] = ['General', '', ''];
+if (!$specs) $specs[] = ['General', '', ''];
 
 $title = $id ? 'Edit product' : 'Add product'; $navActive = $id ? 'products' : 'add';
 include __DIR__ . '/../../../views/admin/header.php';
@@ -143,10 +143,12 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
     <div class="flex flex-col gap-gutter-sm" data-spec-rows>
       <div class="hidden sm:grid grid-cols-12 gap-gutter-sm font-label text-label-sm text-light-on-surface-variant"><span class="col-span-3">Group</span><span class="col-span-4">Name</span><span class="col-span-5">Value</span></div>
       <?php foreach ($specs as $s): ?>
-        <div class="grid grid-cols-12 gap-gutter-sm">
+        <div data-spec-row class="grid grid-cols-12 gap-gutter-sm">
           <input name="spec_group[]" value="<?= e($s[0]) ?>" placeholder="General" list="spec-groups" maxlength="100" class="col-span-12 sm:col-span-3 rounded border border-light-outline-variant px-3 py-2">
           <input name="spec_key[]" value="<?= e($s[1]) ?>" placeholder="e.g. Capacity" maxlength="120" class="col-span-12 sm:col-span-4 rounded border border-light-outline-variant px-3 py-2">
-          <input name="spec_value[]" value="<?= e($s[2]) ?>" placeholder="e.g. 1.5 Ton" maxlength="<?= $maxValue ?>" class="col-span-12 sm:col-span-5 rounded border border-light-outline-variant px-3 py-2"></div>
+          <div class="col-span-12 sm:col-span-5 flex gap-gutter-sm">
+            <input name="spec_value[]" value="<?= e($s[2]) ?>" placeholder="e.g. 1.5 Ton" maxlength="<?= $maxValue ?>" class="flex-1 min-w-0 rounded border border-light-outline-variant px-3 py-2">
+            <button type="button" data-remove-spec <?= count($specs) < 2 ? 'hidden' : '' ?> aria-label="Remove this row" title="Remove this row" class="shrink-0 w-11 rounded border border-light-outline-variant text-light-error hover:border-light-error"><span class="material-symbols-outlined text-body-lg align-middle" aria-hidden="true">delete</span></button></div></div>
       <?php endforeach; ?></div>
     <button type="button" data-add-spec class="self-start inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline"><span class="material-symbols-outlined text-body-lg">add</span>Add another row</button></section>
 

@@ -64,12 +64,21 @@
   }
   cat.addEventListener('change', syncFilters); syncFilters();
 
-  // Add specification rows
+  // Add and remove specification rows; one row always stays
   var rows = form.querySelector('[data-spec-rows]');
   form.querySelector('[data-add-spec]').addEventListener('click', function () {
     var last = rows.lastElementChild.cloneNode(true);
     last.querySelectorAll('input').forEach(function (i) { i.value = i.name === 'spec_group[]' ? 'General' : ''; });
-    rows.appendChild(last);
+    rows.appendChild(last); syncRows();
+  });
+  function syncRows() {
+    var all = rows.querySelectorAll('[data-spec-row]');
+    all.forEach(function (r) { r.querySelector('[data-remove-spec]').hidden = all.length < 2; });
+  }
+  rows.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-remove-spec]'); if (!b || rows.querySelectorAll('[data-spec-row]').length < 2) return;
+    var row = b.closest('[data-spec-row]'), next = row.nextElementSibling || row.previousElementSibling;
+    row.remove(); syncRows(); next.querySelector('[name="spec_key[]"]').focus();
   });
 
   // Discount hint
