@@ -104,13 +104,25 @@
     else if (total > +d.maxTotal) msg = 'These images add up to ' + mb(total) + '. This server accepts ' + mb(+d.maxTotal) + ' at a time. Choose fewer now and add the rest by editing the product.';
     problem.textContent = msg; problem.hidden = !msg; inp.setCustomValidity(msg);
   }
-  inp.addEventListener('change', function () {
+  // Browsers replace the earlier choice each time, so keep our own list and put it back in the input
+  var chosen = [];
+  function sameFile(a, b) { return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified; }
+  function showImages() {
+    var dt = new DataTransfer(); chosen.forEach(function (f) { dt.items.add(f); }); inp.files = dt.files;
     checkImages();
+    prev.querySelectorAll('img').forEach(function (i) { URL.revokeObjectURL(i.src); });
     prev.innerHTML = '';
-    Array.prototype.forEach.call(inp.files, function (f) {
-      if (!/^image\//.test(f.type)) return;
-      var img = document.createElement('img'); img.src = URL.createObjectURL(f); img.className = 'w-20 h-20 object-contain rounded border border-light-outline-variant bg-light-surface-container-low';
-      prev.appendChild(img);
+    chosen.forEach(function (f, n) {
+      var box = document.createElement('div'), img = document.createElement('img'), x = document.createElement('button');
+      box.className = 'flex flex-col items-center gap-1';
+      img.src = URL.createObjectURL(f); img.alt = f.name; img.className = 'w-20 h-20 object-contain rounded border border-light-outline-variant bg-light-surface-container-low';
+      x.type = 'button'; x.textContent = 'Remove'; x.setAttribute('aria-label', 'Remove ' + f.name); x.className = 'font-label text-label-md text-light-error hover:underline py-1';
+      x.addEventListener('click', function () { chosen.splice(n, 1); showImages(); (prev.querySelectorAll('button')[Math.min(n, chosen.length - 1)] || inp).focus(); });
+      box.appendChild(img); box.appendChild(x); prev.appendChild(box);
     });
+  }
+  inp.addEventListener('change', function () {
+    Array.prototype.forEach.call(inp.files, function (f) { if (!chosen.some(function (c) { return sameFile(c, f); })) chosen.push(f); });
+    showImages();
   });
 })();
