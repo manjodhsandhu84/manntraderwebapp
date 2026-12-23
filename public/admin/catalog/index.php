@@ -61,8 +61,9 @@ $grid = 'grid grid-cols-1 sm:grid-cols-2 gap-x-gutter-lg'; ?>
     <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">Belongs to</span>
       <select name="parent_id" <?= $locked ? 'disabled' : '' ?> class="w-full min-w-0 rounded border border-light-outline-variant px-3 py-2.5 text-body-md"><option value="0">No group</option>
         <?php foreach ($groups as $g): ?><option value="<?= (int)$g['id'] ?>" <?= $vParent === (int)$g['id'] ? 'selected' : '' ?>><?= e($g['name']) ?></option>
-          <?php foreach ($kids[(int)$g['id']] as $c): if ($edit && $c['id'] === $edit['id']) continue; ?><option value="<?= (int)$c['id'] ?>" <?= $vParent === (int)$c['id'] ? 'selected' : '' ?>>&nbsp;&nbsp;&nbsp;&nbsp;<?= e($c['name']) ?></option><?php endforeach; ?><?php endforeach; ?></select>
-      <span class="font-body text-body-sm text-light-on-surface-variant"><?= $locked ? 'It has other categories inside it, so it stays here.' : 'Pick a group, or a category to make this a type of it.' ?></span></label>
+<?php endforeach; ?>
+        <?php if ($vParent && !isset(array_column($groups, null, 'id')[$vParent]) && isset($byId[$vParent])): /* already a type of a category: keep that choice */ ?><option value="<?= $vParent ?>" selected><?= e($byId[$vParent]['name']) ?></option><?php endif; ?></select>
+      <span class="font-body text-body-sm text-light-on-surface-variant"><?= $locked ? 'It has other categories inside it, so it stays here.' : 'Pick the group this category goes in.' ?></span></label>
     <?php if ($locked): ?><input type="hidden" name="parent_id" value="<?= (int)$edit['parent_id'] ?>"><?php endif; endif; ?>
     <div class="flex items-center gap-gutter-md"><button class="px-gutter-lg py-2.5 rounded bg-light-secondary text-light-on-secondary font-headline text-label-lg hover:opacity-90"><?= $edit ? 'Save changes' : 'Add ' . $what ?></button>
       <?php if ($edit): ?><a href="<?= e($self) ?>" class="font-label text-label-lg text-light-primary hover:underline">Cancel</a><?php endif; ?></div>
