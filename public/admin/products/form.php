@@ -16,7 +16,7 @@ $errors = []; $topError = '';
 // Starting values: the saved product, or blanks for a new one.
 $v = $product ?: ['name' => '', 'model_number' => '', 'sku' => '', 'short_description' => '', 'description' => '', 'highlights' => '', 'purchase_price' => '', 'mrp' => '', 'selling_price' => '',
     'stock_qty' => '', 'low_stock_threshold' => 3, 'warranty_info' => '', 'delivery_info' => 'Free delivery on orders above ₹10,000', 'is_featured' => 0, 'is_active' => 1, 'category_id' => (int)($_GET['category'] ?? 0), 'brand_id' => 0];
-$v['new_brand'] = ''; $specs = []; $selectedFilters = [];
+$specs = []; $selectedFilters = [];
 if ($product) {
     $st = $pdo->prepare('SELECT spec_group, spec_key, spec_value FROM product_specifications WHERE product_id = ? ORDER BY sort_order'); $st->execute([$id]);
     foreach ($st->fetchAll() as $r) $specs[] = [$r['spec_group'], $r['spec_key'], $r['spec_value']];
@@ -84,11 +84,9 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
       <div class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md text-light-on-surface-variant">Category</span>
         <select name="category_id" required data-category data-search-select="Search categories" data-search-none="No category found." aria-label="Category" class="w-full min-w-0 rounded border <?= isset($errors['category_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5">
           <option value="">Select category</option><?= category_options($cats, (int)$v['category_id']) ?></select><?= ferr($errors, 'category_id') ?></div>
-      <div class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">Brand</span>
-        <div class="flex gap-gutter-sm">
-          <select name="brand_id" data-search-select="Search brands" data-search-none="No brand found. Type it in the new brand box." aria-label="Brand" class="flex-1 min-w-0 rounded border <?= isset($errors['brand_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5"><option value="">Select brand</option>
-            <?php foreach ($brands as $b): ?><option value="<?= $b['id'] ?>" <?= (int)$v['brand_id'] === (int)$b['id'] ? 'selected' : '' ?>><?= e($b['name']) ?></option><?php endforeach; ?></select>
-          <input type="text" name="new_brand" value="<?= e($v['new_brand']) ?>" placeholder="or new brand" maxlength="100" class="w-36 rounded border border-light-outline-variant px-3 py-2.5"></div><?= ferr($errors, 'brand_id') ?></div>
+      <div class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md text-light-on-surface-variant">Brand</span>
+        <select name="brand_id" required data-search-select="Search brands" data-search-none="No brand found. Add it in Brands &amp; Categories." aria-label="Brand" class="w-full min-w-0 rounded border <?= isset($errors['brand_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5"><option value="">Select brand</option>
+            <?php foreach ($brands as $b): ?><option value="<?= $b['id'] ?>" <?= (int)$v['brand_id'] === (int)$b['id'] ? 'selected' : '' ?>><?= e($b['name']) ?></option><?php endforeach; ?></select><?= ferr($errors, 'brand_id') ?></div>
       <?php inp('model_number', 'Model number', $v['model_number'], $errors, 'text', 'required maxlength="100"'); inp('sku', 'SKU (optional)', $v['sku'] ?? '', $errors, 'text', 'maxlength="100"'); ?>
       <?php inp('short_description', 'Short description (shown on cards)', $v['short_description'] ?? '', $errors, 'text', 'maxlength="500"', 'md:col-span-2'); ?>
       <label class="flex flex-col gap-1 md:col-span-2"><span class="font-label text-label-md text-light-on-surface-variant">Full description</span>

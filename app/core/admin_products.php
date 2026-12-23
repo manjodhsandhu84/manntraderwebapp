@@ -37,7 +37,7 @@ function product_validate(PDO $pdo, array $in, ?int $id): array {
         'short_description' => $t('short_description', 500), 'description' => substr(trim((string)($in['description'] ?? '')), 0, 20000),
         'highlights' => substr(trim((string)($in['highlights'] ?? '')), 0, 5000),
         'warranty_info' => $t('warranty_info', 255), 'delivery_info' => $t('delivery_info', 255),
-        'category_id' => (int)($in['category_id'] ?? 0), 'brand_id' => (int)($in['brand_id'] ?? 0), 'new_brand' => $t('new_brand', 100),
+        'category_id' => (int)($in['category_id'] ?? 0), 'brand_id' => (int)($in['brand_id'] ?? 0),
         'is_featured' => !empty($in['is_featured']) ? 1 : 0, 'is_active' => !empty($in['is_active']) ? 1 : 0,
         'stock_qty' => filter_var($in['stock_qty'] ?? '', FILTER_VALIDATE_INT), 'low_stock_threshold' => filter_var($in['low_stock_threshold'] ?? 3, FILTER_VALIDATE_INT),
         'mrp' => money_input($in['mrp'] ?? ''), 'selling_price' => money_input($in['selling_price'] ?? ''),
@@ -47,10 +47,8 @@ function product_validate(PDO $pdo, array $in, ?int $id): array {
     if ($c['model_number'] === '')         $e['model_number'] = 'Enter the model number.';
     $st = $pdo->prepare('SELECT 1 FROM categories WHERE id = ?'); $st->execute([$c['category_id']]);
     if (!$st->fetchColumn())               $e['category_id'] = 'Choose a category.';
-    if ($c['new_brand'] === '') {
-        $st = $pdo->prepare('SELECT 1 FROM brands WHERE id = ?'); $st->execute([$c['brand_id']]);
-        if (!$st->fetchColumn())           $e['brand_id'] = 'Choose a brand or type a new one.';
-    }
+    $st = $pdo->prepare('SELECT 1 FROM brands WHERE id = ?'); $st->execute([$c['brand_id']]);
+    if (!$st->fetchColumn())               $e['brand_id'] = 'Choose a brand.';
     if ($c['mrp'] === null || $c['mrp'] <= 0)                  $e['mrp'] = 'Enter the MRP (original price).';
     if ($c['selling_price'] === null || $c['selling_price'] <= 0) $e['selling_price'] = 'Enter the selling price.';
     elseif ($c['mrp'] !== null && $c['selling_price'] > $c['mrp']) $e['selling_price'] = 'Selling price cannot be higher than the MRP.';
@@ -97,17 +95,8 @@ function product_save(PDO $pdo, ?int $id, array $c, array $newImages, array $rem
     $filesToDelete = [];
     try {
         $pdo->beginTransaction();
-        $brandId = $c['brand_id'];
-        if ($c['new_brand'] !== '') {
-            $st = $pdo->prepare('SELECT id FROM brands WHERE name = ?'); $st->execute([$c['new_brand']]);
-            $brandId = (int)$st->fetchColumn();
-            if (!$brandId) {
-                $pdo->prepare('INSERT INTO brands (name, slug) VALUES (?, ?)')->execute([$c['new_brand'], unique_slug($pdo, 'brands', $c['new_brand'])]);
-                $brandId = (int)$pdo->lastInsertId();
-            }
-        }
         $emi = round($c['selling_price'] / 12);
-        $vals = [$c['category_id'], $brandId, $c['name'], $c['model_number'], $c['sku'] ?: null, $c['short_description'] ?: null, $c['description'] ?: null,
+        $vals = [$c['category_id'], $c['brand_id'], $c['name'], $c['model_number'], $c['sku'] ?: null, $c['short_description'] ?: null, $c['description'] ?: null,
                  $c['highlights'] ?: null, $c['purchase_price'], $c['mrp'], $c['selling_price'], $c['stock_qty'], $c['low_stock_threshold'],
                  $c['warranty_info'] ?: null, $c['delivery_info'] ?: null, $emi, $c['is_featured'], $c['is_active']];
         if ($id === null) {
