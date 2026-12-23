@@ -81,12 +81,12 @@ $card = 'bg-light-surface-container-lowest border border-light-outline-variant r
   <section class="<?= $card ?>"><div class="flex flex-wrap items-center justify-between gap-gutter-sm"><h2 class="font-headline text-headline-sm">Basic details</h2><a href="/admin/catalog/index.php" target="_blank" rel="noopener" class="font-label text-label-md text-light-primary hover:underline">Choose which brands and categories appear</a></div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
       <?php inp('name', 'Product name', $v['name'], $errors, 'text', 'required maxlength="255"', 'md:col-span-2'); ?>
-      <label class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md text-light-on-surface-variant">Category</span>
-        <select name="category_id" required data-category class="w-full min-w-0 rounded border <?= isset($errors['category_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5">
-          <option value="">Select category</option><?= category_options($cats, (int)$v['category_id']) ?></select><?= ferr($errors, 'category_id') ?></label>
+      <div class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md text-light-on-surface-variant">Category</span>
+        <select name="category_id" required data-category data-search-select="Search categories" data-search-none="No category found." aria-label="Category" class="w-full min-w-0 rounded border <?= isset($errors['category_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5">
+          <option value="">Select category</option><?= category_options($cats, (int)$v['category_id']) ?></select><?= ferr($errors, 'category_id') ?></div>
       <div class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">Brand</span>
         <div class="flex gap-gutter-sm">
-          <select name="brand_id" class="flex-1 min-w-0 rounded border <?= isset($errors['brand_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5"><option value="">Select brand</option>
+          <select name="brand_id" data-search-select="Search brands" data-search-none="No brand found. Type it in the new brand box." aria-label="Brand" class="flex-1 min-w-0 rounded border <?= isset($errors['brand_id']) ? 'border-light-error' : 'border-light-outline-variant' ?> px-3 py-2.5"><option value="">Select brand</option>
             <?php foreach ($brands as $b): ?><option value="<?= $b['id'] ?>" <?= (int)$v['brand_id'] === (int)$b['id'] ? 'selected' : '' ?>><?= e($b['name']) ?></option><?php endforeach; ?></select>
           <input type="text" name="new_brand" value="<?= e($v['new_brand']) ?>" placeholder="or new brand" maxlength="100" class="w-36 rounded border border-light-outline-variant px-3 py-2.5"></div><?= ferr($errors, 'brand_id') ?></div>
       <?php inp('model_number', 'Model number', $v['model_number'], $errors, 'text', 'required maxlength="100"'); inp('sku', 'SKU (optional)', $v['sku'] ?? '', $errors, 'text', 'maxlength="100"'); ?>
