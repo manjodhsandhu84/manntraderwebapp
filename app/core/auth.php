@@ -13,22 +13,29 @@ function current_user(): ?array {
     $user = null;
     if ($id && ($pdo = db())) {
         try {
-            $st = $pdo->prepare('SELECT id, name, email, mobile FROM users WHERE id = ? AND is_active = 1');
+            $st = $pdo->prepare('SELECT id, name, email, mobile, password_hash FROM users WHERE id = ? AND is_active = 1');
             $st->execute([$id]);
             $user = $st->fetch() ?: null;
+            // A new password signs out every other device. Logins from before this check existed are kept once.
+            if ($user) {
+                $mark = password_mark($user['password_hash']); unset($user['password_hash']);
+                if (($_SESSION['pw_mark'] ??= $mark) !== $mark) $user = null;
+            }
         } catch (Throwable $e) { $user = null; }
-        if (!$user) unset($_SESSION['user_id']);   // account deleted or disabled
+        if (!$user) unset($_SESSION['user_id'], $_SESSION['pw_mark']);   // account deleted or disabled, or password changed
     }
     return $cache[$id] = $user;
 }
 
+// Changes whenever the password does. Kept in the session instead of anything secret.
+function password_mark(string $hash): string { return substr(hash('sha256', $hash), 0, 16); }
 function is_logged_in(): bool { return current_user() !== null; }
 
 // Only same-site paths are allowed as a post-login destination (stops open redirects like //evil.com).
 function safe_next(?string $next, string $fallback = '/'): string {
     $next = (string)$next;
     if ($next === '' || $next[0] !== '/' || str_starts_with($next, '//') || str_contains($next, '\\') || preg_match('/[\r\n]/', $next)) return $fallback;
-    if (preg_match('#^/(login|register|logout)\.php#', $next)) return $fallback;
+    if (preg_match('#^/(login|register|logout|forgot-password)\.php#', $next)) return $fallback;
     return $next;
 }
 
@@ -48,6 +55,12 @@ function require_login(): array {
 
 function normalize_mobile(string $m): string { return preg_replace('/^(\+?91)/', '', preg_replace('/[\s-]/', '', $m)); }
 
+function password_errors(string $password, string $confirm): array {
+    if (strlen($password) < 8)   return ['password' => 'Use at least 8 characters.'];
+    if (strlen($password) > 72)  return ['password' => 'Use 72 characters or fewer.'];
+    return $password !== $confirm ? ['confirm' => 'Passwords do not match.'] : [];
+}
+
 // Returns ['ok'=>true,'user_id'=>..] or ['ok'=>false,'errors'=>[field=>msg]].
 function register_user(PDO $pdo, string $name, string $email, string $mobile, string $password, string $confirm): array {
     $errors = [];
@@ -55,9 +68,7 @@ function register_user(PDO $pdo, string $name, string $email, string $mobile, st
     if (mb_strlen($name) < 2 || mb_strlen($name) > 120)                       $errors['name'] = 'Enter your full name.';
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190)   $errors['email'] = 'Enter a valid email address.';
     if (!preg_match('/^[6-9]\d{9}$/', $mobile))                                $errors['mobile'] = 'Enter a 10-digit mobile number.';
-    if (strlen($password) < 8)                                                 $errors['password'] = 'Use at least 8 characters.';
-    elseif (strlen($password) > 72)                                            $errors['password'] = 'Use 72 characters or fewer.';
-    if (!isset($errors['password']) && $password !== $confirm)                 $errors['confirm'] = 'Passwords do not match.';
+    $errors += password_errors($password, $confirm);
     if ($errors) return ['ok' => false, 'errors' => $errors];
 
     try {
@@ -105,7 +116,7 @@ function login_user(int $userId): void {
     session_boot();
     session_regenerate_id(true);
     $_SESSION['user_id'] = $userId;
-    unset($_SESSION['login_fails'], $_SESSION['login_lock_until']);
+    unset($_SESSION['pw_mark'], $_SESSION['pw_reset'], $_SESSION['login_fails'], $_SESSION['login_lock_until']);
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
     require_once __DIR__ . '/cart.php';
     cart_merge_saved($userId);

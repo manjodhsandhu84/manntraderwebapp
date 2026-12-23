@@ -14,14 +14,18 @@ CREATE TABLE users (
   INDEX (mobile)
 );
 
-CREATE TABLE password_resets (
+CREATE TABLE password_resets (              -- one row per code asked for, also for unknown emails (user_id NULL) so limits apply to them too
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  user_id INT UNSIGNED NOT NULL,
-  token_hash CHAR(64) NOT NULL,
+  user_id INT UNSIGNED NULL,
+  email VARCHAR(190) NOT NULL DEFAULT '',
+  ip VARCHAR(45) NOT NULL DEFAULT '',
+  token_hash VARCHAR(255) NOT NULL,        -- password_hash() of the 6-digit code
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
   expires_at DATETIME NOT NULL,
   used_at DATETIME NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  INDEX (token_hash),
+  INDEX (email, created_at),
+  INDEX (ip, created_at),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 

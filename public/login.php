@@ -30,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$pwChanged = !empty($_SESSION['pw_changed']); unset($_SESSION['pw_changed']);
 $qs = http_build_query(array_filter(['next' => $next !== '/' ? $next : null, 'add' => $add, 'wish' => $wish]));
 $pageTitle = 'Login | Mann Traders';
 include __DIR__ . '/../views/partials/header.php';
@@ -54,6 +55,7 @@ include __DIR__ . '/../views/partials/auth-field.php';
         <p class="font-body text-body-sm"><strong><?= e($wishProduct['name']) ?></strong> will be saved to your wishlist after you log in.</p>
       </div>
     <?php endif; ?>
+    <?php if ($pwChanged): ?><div role="status" class="rounded-md border border-success text-success px-gutter-md py-3 font-body text-body-md">Your password is changed. Log in with the new one.</div><?php endif; ?>
     <?php if ($formError): ?><div role="alert" class="rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-md"><?= e($formError) ?></div><?php endif; ?>
     <?php if (!$dbReady && !$formError): ?><div role="alert" class="rounded-md border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-sm"><strong>Login is not working yet: the database is not connected.</strong> Import <code>database/schema.sql</code> and <code>seed.sql</code>, then set <code>DB_USER</code> and <code>DB_PASS</code> in <code>.env</code>.</div><?php endif; ?>
 
@@ -61,6 +63,7 @@ include __DIR__ . '/../views/partials/auth-field.php';
       <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
       <?php auth_field('email', 'Email address', $email, $errors, 'email', 'email');
             auth_field('password', 'Password', '', $errors, 'password', 'current-password'); ?>
+      <a href="/forgot-password.php<?= $qs ? '?' . e($qs) : '' ?>" class="self-end -mt-gutter-sm py-1 font-label text-label-lg text-light-primary hover:underline">Forgot password?</a>
       <button type="submit" class="w-full px-gutter-lg py-3 rounded bg-light-secondary text-light-on-secondary font-headline text-label-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">Log in</button>
     </form>
 

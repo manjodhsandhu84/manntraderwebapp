@@ -76,4 +76,6 @@ Sample products, prices and reviews are placeholders. Replace them from the admi
 - Signed in, the header shows "Hi, Name" with My Orders, My Cart and Log out.
 - Each customer's cart is saved to the database (`carts` / `cart_items`), so it survives logout and is there when they log in on another device.
 - Security: passwords are hashed with `password_hash`, the session id changes at login, forms are CSRF-protected, logout is POST-only, redirects only go to pages on this site, and 5 wrong passwords lock login for 5 minutes in that browser session.
+- **Forgot password** (`/forgot-password.php`): emails a 6-digit code that works for 10 minutes and 5 tries, only in the browser that asked for it. One code a minute and 5 an hour per email, 20 an hour per internet connection. A new password signs the customer out on other devices.
+  - Set the `MAIL_` lines in `.env` (see `.env.example`) and check them with `php bin/test-mail.php your-email@example.com`. Run `php bin/update-db.php` once. Until then the page asks customers to call the store.
 - Needs MySQL. Without it the login and sign-up forms show a notice and are disabled.
